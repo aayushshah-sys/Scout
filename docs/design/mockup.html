@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scout volunteer side</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#F4F7F2}
+a{color:#0B6B3A}a:hover{color:#074D29}
+.s,.s button,.s input,.s select,.s textarea{font-family:Figtree,system-ui,sans-serif;font-size:16px;color:#16241C;box-sizing:border-box}
+.s h1,.s h2,.s h3{font-family:"Bricolage Grotesque",Figtree,sans-serif;margin:0;letter-spacing:-.015em;line-height:1.15;text-wrap:balance}
+.s h1{font-size:36px}.s h2{font-size:23px}.s h3{font-size:19px}.s p{margin:0;line-height:1.5;text-wrap:pretty}
+.s button{cursor:pointer}.s :focus-visible{outline:3px solid #F2A516;outline-offset:2px}
+.s .b{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid #0B6B3A;background:#0B6B3A;color:#fff;font-weight:600}
+.s .b:hover{filter:brightness(.82)}
+.s.club .b{background:#26357A;border-color:#26357A}.s.sa .b{background:#16241C;border-color:#16241C}.s.np .b{background:#7A2E12;border-color:#7A2E12}
+.s .o{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #BFCBC0;background:#fff;font-weight:600}
+.s .o:hover{border-color:#16241C}
+.s .l{min-height:44px;padding:0;border:0;background:none;color:#0B6B3A;font-weight:600;text-align:left}
+.s .l:hover{text-decoration:underline}
+.s .c{background:#fff;border:1px solid #DAE2D8;border-radius:16px;padding:24px;min-width:0;box-sizing:border-box}
+.s .i{min-height:46px;width:100%;padding:10px 14px;border:1px solid #AEBBB0;border-radius:10px;background:#fff}
+.s .m{color:#526156}.s label{font-weight:600}
+.s .oc{text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:16px}.s .oc:hover{border-color:#0B6B3A}
+.s .t{width:100%;min-width:680px;border-collapse:separate;border-spacing:0}
+.s .t th,.s .t td{text-align:left;padding:14px 12px 14px 0;border-top:1px solid #E3E9E1;vertical-align:top;font-weight:400}
+.s .t thead th{border-top:0;font-weight:600;color:#526156;padding-top:0}
+@media(max-width:760px){.s h1{font-size:29px}.s .c{padding:18px}.s .nv{order:5;width:100%;overflow-x:auto}.s .an{display:none}}
+</style>
+</helmet>
+<div class="{{ rootCls }}" style="min-height: 1240px; background: #F4F7F2; position: relative">
+
+<header style="{{ headStyle }}">
+<div style="max-width: 1200px; margin: 0 auto; padding: 10px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 28px">
+<button onClick="{{ goHome }}" aria-label="Scout home" style="display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 0; border: 0; background: none; color: inherit">
+<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 20.5C5 15.4 2.5 12 2.5 8.4A5 5 0 0 1 12 6.2a5 5 0 0 1 9.500 2.200c0 3.600-2.500 7-9.500 12.100Z"></path></svg>
+<span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 25px; letter-spacing: -.02em; color: inherit">Scout</span>
+</button>
+<nav class="nv" aria-label="Main" style="display: flex; gap: 4px">
+<sc-for list="{{ navs }}" as="n" hint-placeholder-count="4"><button onClick="{{ n.go }}" aria-current="{{ n.cur }}" style="{{ n.style }}">{{ n.label }}</button></sc-for>
+</nav>
+<div style="margin-left: auto; display: flex; align-items: center; gap: 10px; position: relative">
+<sc-if value="{{ hasMsgs }}" hint-placeholder-val="{{ true }}">
+<button class="o" onClick="{{ goMessages }}" style="display: flex; align-items: center; gap: 8px; padding: 0 13px" aria-label="Messages">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H10l-5 4v-4H4Z"></path></svg><span class="an">Messages</span>
+</button>
+</sc-if>
+<button class="o" onClick="{{ toggleMenu }}" aria-expanded="{{ menuOpen }}" style="display: flex; align-items: center; gap: 10px; padding: 0 12px 0 6px">
+<span aria-hidden="true" style="{{ acctBadge }}">{{ acct.init }}</span><span class="an" style="white-space: nowrap">{{ acct.short }}</span>
+<svg aria-label="Switch account" role="img" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="m4 6 4 4 4-4"></path></svg>
+</button>
+<sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; right: 0; top: 54px; z-index: 20; width: min(340px, calc(100vw - 48px)); background: #fff; border: 1px solid #C9D3C8; border-radius: 16px; padding: 10px; box-shadow: 0 16px 40px rgba(16,36,24,.18); display: flex; flex-direction: column; gap: 4px">
+<p style="padding: 8px 10px; font-weight: 600; color: #526156">Switch account</p>
+<sc-for list="{{ accts }}" as="a" hint-placeholder-count="3">
+<button onClick="{{ a.go }}" style="{{ a.style }}"><span aria-hidden="true" style="{{ a.badge }}">{{ a.init }}</span><span style="flex: 1"><strong style="display: block; font-weight: 600">{{ a.name }}</strong><span class="m">{{ a.role }}</span></span><span style="font-weight: 600; color: #0B6B3A">{{ a.mark }}</span></button>
+</sc-for>
+<div style="border-top: 1px solid #E3E9E1; margin-top: 6px; padding: 6px 10px 0; display: flex; flex-direction: column"><button class="l" onClick="{{ regNp }}">Register a nonprofit</button><button class="l" onClick="{{ regClub }}">Start a club or company</button></div>
+</div>
+</sc-if>
+</div>
+</div>
+</header>
+
+<main style="max-width: 1200px; margin: 0 auto; padding: 36px 24px 96px">
+
+<sc-if value="{{ v.discover }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 24px">
+<h1>Find a place to help near Riverside</h1>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: end">
+<div style="flex: 2 1 260px; display: flex; flex-direction: column; gap: 6px"><label for="q">Search</label><input class="i" id="q" type="search" placeholder="Food pantry, tutoring, Spanish" value="{{ q }}" onChange="{{ setQ }}"></div>
+<div style="flex: 1 1 150px; display: flex; flex-direction: column; gap: 6px"><label for="dist">Distance</label><select class="i" id="dist" value="{{ dist }}" onChange="{{ setDist }}"><option value="99">Any distance</option><option value="2">Within 2 miles</option><option value="3">Within 3 miles</option></select></div>
+<div style="flex: 1 1 150px; display: flex; flex-direction: column; gap: 6px"><label for="sk">Skill</label><select class="i" id="sk" value="{{ skill }}" onChange="{{ setSkill }}"><option value="">Any skill</option><option value="Accounting">Accounting</option><option value="Animal care">Animal care</option><option value="Organizing">Organizing</option><option value="Outdoors">Outdoors</option><option value="Photography">Photography</option><option value="Spanish">Spanish</option><option value="Spreadsheets">Spreadsheets</option><option value="Tutoring">Tutoring</option><option value="Writing">Writing</option></select></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px" role="group" aria-label="Type of opportunity">
+<sc-for list="{{ types }}" as="t" hint-placeholder-count="4"><button onClick="{{ t.go }}" aria-pressed="{{ t.on }}" style="{{ t.style }}">{{ t.label }}</button></sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 20px">
+<sc-for list="{{ opps }}" as="o" hint-placeholder-count="6">
+<button class="c oc" onClick="{{ o.open }}">
+<span style="display: flex; gap: 16px; align-items: flex-start">
+<span style="{{ o.tile }}"><span style="font-weight: 600; color: inherit">{{ o.t1 }}</span><span style="font: 700 29px/1 'Bricolage Grotesque', sans-serif; color: inherit">{{ o.t2 }}</span><span style="font-weight: 600; color: inherit">{{ o.t3 }}</span></span>
+<span style="display: flex; flex-direction: column; gap: 5px; min-width: 0"><span style="font: 700 20px/1.2 'Bricolage Grotesque', sans-serif">{{ o.title }}</span><span>{{ o.org }}</span></span>
+</span>
+<span class="m" style="line-height: 1.5">{{ o.when }}<br>{{ o.where }}</span>
+<span style="margin-top: auto; padding-top: 14px; border-top: 1px solid #E3E9E1; display: flex; justify-content: space-between; gap: 12px; align-self: stretch"><span style="font-weight: 600; color: #0B6B3A">{{ o.match }}</span><span style="text-align: right">{{ o.note }}</span></span>
+</button>
+</sc-for>
+</div>
+<sc-if value="{{ noOpps }}" hint-placeholder-val="{{ false }}"><div class="c" style="display: flex; flex-direction: column; gap: 10px; align-items: flex-start"><h2>Nothing fits those filters</h2><p>Try a longer distance or a different skill.</p><button class="o" onClick="{{ clearFilters }}">Clear filters</button></div></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ v.detail }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<button class="l" onClick="{{ goHome }}" style="align-self: flex-start">Back to Discover</button>
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<div style="flex: 999 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; gap: 20px; align-items: flex-start"><span style="{{ d.tile }}"><span style="font-weight: 600; color: inherit">{{ d.t1 }}</span><span style="font: 700 29px/1 'Bricolage Grotesque', sans-serif; color: inherit">{{ d.t2 }}</span><span style="font-weight: 600; color: inherit">{{ d.t3 }}</span></span><div style="display: flex; flex-direction: column; gap: 8px"><h1>{{ d.title }}</h1><p style="font-size: 18px">{{ d.org }}</p></div></div>
+<p style="font-size: 18px; max-width: 62ch">{{ d.about }}</p>
+<div class="c" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 20px 28px">
+<sc-for list="{{ d.facts }}" as="f" hint-placeholder-count="6"><div><p class="m">{{ f.k }}</p><p style="font-weight: 600">{{ f.v }}</p></div></sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px"><h2>About {{ d.org }}</h2><p style="max-width: 62ch">{{ d.verify }}</p></div>
+</div>
+<aside class="c" style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 14px">
+<h2>{{ d.ctaHead }}</h2><p>{{ d.ctaText }}</p>
+<sc-for list="{{ d.counts }}" as="x"><p style="{{ x.style }}">{{ x.text }}</p></sc-for>
+<sc-if value="{{ d.showApply }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 6px"><label for="ap">Short note</label><textarea class="i" id="ap" rows="4" value="{{ applyText }}" onChange="{{ setApply }}"></textarea><p class="m">Say why you'd be a good fit. The nonprofit reads this with your skills and approved hours.</p></div></sc-if>
+<sc-if value="{{ d.canAct }}" hint-placeholder-val="{{ true }}"><button class="b" onClick="{{ d.act }}">{{ d.cta }}</button></sc-if>
+<sc-if value="{{ d.done }}" hint-placeholder-val="{{ false }}"><button class="b" onClick="{{ goActs }}">See it in My Activities</button></sc-if>
+<sc-if value="{{ d.canAsk }}" hint-placeholder-val="{{ true }}"><button class="o" onClick="{{ d.ask }}">Ask a question</button></sc-if>
+</aside>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ v.activities }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 24px">
+<h1>My Activities</h1>
+<div style="display: flex; gap: 8px" role="group" aria-label="Show"><sc-for list="{{ actTabs }}" as="t" hint-placeholder-count="2"><button onClick="{{ t.go }}" aria-pressed="{{ t.on }}" style="{{ t.style }}">{{ t.label }}</button></sc-for></div>
+<sc-for list="{{ sentBack }}" as="x" hint-placeholder-count="1"><section class="c" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; border-color: #C9714F"><div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 6px"><h2>{{ x.org }} sent back your {{ x.hrs }} hours</h2><p>{{ x.title }}, {{ x.date }}. "{{ x.rej }}"</p></div><button class="b" onClick="{{ x.fix }}">Fix and resend</button></section></sc-for>
+<sc-if value="{{ showShifts }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<sc-if value="{{ coatOpen }}" hint-placeholder-val="{{ true }}">
+<section style="background: #FFE7B3; border-radius: 16px; padding: 22px 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center"><div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 5px"><h2>Send your 2 hours from the winter coat sort</h2><p>Riverside Food Pantry, Sunday, Dec 27. Your time is already filled in from the shift.</p></div><button class="b" onClick="{{ sendCoat }}">Review and send</button></section>
+</sc-if>
+<sc-if value="{{ freshOk }}" hint-placeholder-val="{{ true }}"><section class="c" style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center"><div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 5px"><h2>Your 3 hours of pantry sorting were approved</h2><p>Riverside Food Pantry, Dec 19. Only you can see them until you share them.</p></div><button class="b" onClick="{{ shareFresh }}">Choose where they go</button></section></sc-if>
+<h2>Coming up</h2>
+<sc-for list="{{ shifts }}" as="s" hint-placeholder-count="1">
+<article class="c" style="display: flex; flex-wrap: wrap; gap: 20px">
+<span style="{{ s.tile }}"><span style="font-weight: 600; color: inherit">{{ s.t1 }}</span><span style="font: 700 29px/1 'Bricolage Grotesque', sans-serif; color: inherit">{{ s.t2 }}</span><span style="font-weight: 600; color: inherit">{{ s.t3 }}</span></span>
+<div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px"><div><h3>{{ s.title }}</h3><p>{{ s.org }}</p></div><span style="{{ s.pill }}">{{ s.status }}</span></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); gap: 14px 24px"><sc-for list="{{ s.facts }}" as="f"><div><p class="m">{{ f.k }}</p><p style="font-weight: 600">{{ f.v }}</p></div></sc-for></div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px"><button class="o" onClick="{{ s.ask }}">Ask a question</button><button class="o" onClick="{{ s.cancel }}">Cancel my spot</button></div><p class="m">You can cancel up to 24 hours before it starts.</p>
+</div>
+</article>
+</sc-for>
+<sc-if value="{{ noShifts }}" hint-placeholder-val="{{ false }}"><div class="c" style="display: flex; flex-direction: column; align-items: flex-start; gap: 12px"><p>You have no shifts coming up.</p><button class="b" onClick="{{ goHome }}">Find a shift</button></div></sc-if>
+</div>
+</sc-if>
+<sc-if value="{{ showProjects }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<article class="c" style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center"><div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 6px"><span style="{{ accTag }}">Accepted</span><h2>Website refresh</h2><p>Open Page Literacy, with Dana Whitfield</p><p class="m">{{ projLine }}</p></div><button class="b" onClick="{{ goProject }}">Open project</button></article>
+<sc-for list="{{ applied }}" as="a" hint-placeholder-count="0"><article class="c" style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center"><div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 6px"><span style="{{ a.pill }}">{{ a.st }}</span><h2>{{ a.title }}</h2><p>{{ a.org }}</p><p>Your note: "{{ a.apNote }}"</p><p class="m">{{ a.line }}</p></div><sc-if value="{{ a.withdraw }}"><button class="o" onClick="{{ a.withdraw }}">Withdraw</button></sc-if></article></sc-for>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ v.project }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<button class="l" onClick="{{ goProjects }}" style="align-self: flex-start">Back to projects</button>
+<div style="display: flex; flex-direction: column; gap: 8px"><h1>Website refresh</h1><p style="max-width: 62ch">Open Page Literacy needs a clearer homepage and a sign-up page for reading tutors. About 2 hours a week through January 30.</p></div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap" role="group" aria-label="Project sections"><sc-for list="{{ projTabs }}" as="t" hint-placeholder-count="3"><button onClick="{{ t.go }}" aria-pressed="{{ t.on }}" style="{{ t.style }}">{{ t.label }}</button></sc-for></div>
+<sc-if value="{{ pFiles }}" hint-placeholder-val="{{ false }}">
+<section class="c" style="display: flex; flex-direction: column; gap: 8px"><div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px"><h2>Files</h2><button class="b" onClick="{{ addFile }}">Send a file</button></div>
+<sc-for list="{{ files }}" as="f" hint-placeholder-count="3"><div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 14px 0; border-top: 1px solid #E3E9E1"><strong style="font-weight: 600">{{ f.n }}</strong><span class="m">{{ f.by }}</span></div></sc-for></section>
+</sc-if>
+<sc-if value="{{ pHours }}" hint-placeholder-val="{{ false }}">
+<section class="c" style="display: flex; flex-direction: column; gap: 8px"><div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px"><h2>Hours on this project</h2><button class="b" onClick="{{ logProject }}">Log hours</button></div>
+<sc-for list="{{ projHours }}" as="h" hint-placeholder-count="1"><div style="display: flex; flex-wrap: wrap; gap: 6px 20px; padding: 14px 0; border-top: 1px solid #E3E9E1"><strong style="width: 64px; font-weight: 600">{{ h.date }}</strong><strong style="width: 70px; font-weight: 600">{{ h.hrs }} h</strong><span style="flex: 1 1 240px">{{ h.note }}<sc-if value="{{ h.photo }}"><span class="m"> (1 photo)</span></sc-if></span><span style="{{ h.pill }}">{{ h.status }}</span></div></sc-for></section>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ v.messages }}" hint-placeholder-val="{{ false }}"><h1 style="margin-bottom: 24px">Messages</h1></sc-if>
+<sc-if value="{{ showChat }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; margin-top: 20px">
+<sc-if value="{{ v.messages }}" hint-placeholder-val="{{ true }}"><div style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 8px"><sc-for list="{{ threads }}" as="t" hint-placeholder-count="2"><button onClick="{{ t.go }}" style="{{ t.style }}"><strong style="display: block; font-weight: 600">{{ t.org }}</strong><span class="m">{{ t.about }}</span></button></sc-for></div></sc-if>
+<section class="c" style="flex: 999 1 460px; display: flex; flex-direction: column; gap: 18px">
+<div style="padding-bottom: 16px; border-bottom: 1px solid #E3E9E1; display: flex; flex-direction: column; gap: 4px"><h2>{{ chat.org }}</h2><div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px"><p>In this chat: {{ chat.people }}</p><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-if value="{{ chat.canReport }}"><button class="o" onClick="{{ chat.report }}">Report this chat</button></sc-if><button class="o" onClick="{{ chat.block }}">{{ chat.blockLabel }}</button></div></div><sc-if value="{{ chat.reported }}"><p style="padding: 10px 14px; border-radius: 10px; background: #FFE7B3; color: #5C3D00; font-weight: 600">You reported this chat. A person at Scout will read it and message you.</p></sc-if></div>
+<sc-for list="{{ chat.msgs }}" as="m" hint-placeholder-count="3"><div style="{{ m.wrap }}"><span class="m" style="padding: 0 4px">{{ m.who }}</span><p style="{{ m.bubble }}">{{ m.text }}</p></div></sc-for>
+<sc-if value="{{ chat.open }}"><form onSubmit="{{ send }}" style="display: flex; gap: 10px; align-items: flex-end; margin: 6px 0 0"><div style="flex: 1; display: flex; flex-direction: column; gap: 6px"><label for="msg">Message</label><input class="i" id="msg" autocomplete="off" value="{{ draft }}" onChange="{{ setDraft }}"></div><button class="b" type="submit">Send</button></form></sc-if><sc-if value="{{ chat.blocked }}"><p style="font-weight: 600">You blocked this chat, so neither of you can send messages.</p></sc-if>
+</section>
+</div>
+</sc-if>
+
+<sc-if value="{{ v.groups }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 24px">
+<h1>Groups</h1>
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<div style="flex: 999 1 540px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+<sc-for list="{{ groups }}" as="g" hint-placeholder-count="1">
+<section class="c" style="display: flex; flex-direction: column; gap: 26px">
+<div style="display: flex; flex-direction: column; gap: 6px"><h2>{{ g.name }}</h2><p>{{ g.line }}</p></div>
+<sc-for list="{{ g.bars }}" as="b" hint-placeholder-count="2">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px"><h3>{{ b.label }}</h3><span><strong style="font: 700 25px/1 'Bricolage Grotesque', sans-serif">{{ b.have }}</strong> of {{ b.need }} hours</span></div>
+<div role="img" aria-label="{{ b.aria }}" style="height: 18px; border-radius: 9px; background: #E4EAE2; display: flex; overflow: hidden"><div style="{{ b.fill }}"></div><div style="{{ b.pend }}"></div></div>
+<p class="m">{{ b.text }}</p>
+</div>
+</sc-for>
+<div style="display: flex; flex-wrap: wrap; gap: 10px"><button class="b" onClick="{{ g.pick }}">Send hours to {{ g.short }}</button><sc-if value="{{ g.internal }}" hint-placeholder-val="{{ true }}"><button class="o" onClick="{{ logInternal }}">Log internal hours</button><button class="o" onClick="{{ seeClub }}">See NHS opportunities</button></sc-if></div>
+<div style="padding-top: 18px; border-top: 1px solid #E3E9E1; display: flex; flex-direction: column; gap: 6px"><h3>What counts</h3><sc-for list="{{ g.rules }}" as="x"><p>{{ x }}</p></sc-for><p class="m">{{ g.short }} only sees the outside hours you send.</p></div>
+</section>
+</sc-for>
+</div>
+<aside class="c" style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 14px">
+<h2>Join a club or company</h2>
+<sc-if value="{{ j0 }}" hint-placeholder-val="{{ true }}"><form onSubmit="{{ join0 }}" style="display: flex; flex-direction: column; gap: 10px; margin: 0"><label for="jc">Invite code</label><input class="i" id="jc" autocomplete="off" value="{{ jcode }}" onChange="{{ setJ }}"><p class="m">In this mockup, use KEY27.</p><button class="b" type="submit">Continue</button></form></sc-if>
+<sc-if value="{{ j1 }}" hint-placeholder-val="{{ false }}"><form onSubmit="{{ join1 }}" style="display: flex; flex-direction: column; gap: 10px; margin: 0"><p>Lincoln High Key Club asks members to confirm a school email. You'll still log in to Scout the way you do now.</p><label for="je">School email</label><input class="i" id="je" type="email" placeholder="you@school.edu" value="{{ jcode }}" onChange="{{ setJ }}"><button class="b" type="submit">Send confirmation code</button></form></sc-if>
+<sc-if value="{{ j2 }}" hint-placeholder-val="{{ false }}"><form onSubmit="{{ join2 }}" style="display: flex; flex-direction: column; gap: 10px; margin: 0"><p>Enter the 6-digit code sent to {{ jemail }}. In this mockup, any 6 digits work.</p><label for="jv">Confirmation code</label><input class="i" id="jv" inputmode="numeric" autocomplete="off" value="{{ jcode }}" onChange="{{ setJ }}"><button class="b" type="submit">Confirm and ask to join</button></form></sc-if>
+<sc-if value="{{ jw }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 10px"><p style="font-weight: 600">Your request went to Lincoln High Key Club.</p><p>You can send hours once the adviser accepts you.</p><button class="o" onClick="{{ jskip }}">Skip ahead to accepted</button><p class="m">This button is only in the mockup.</p></div></sc-if>
+<sc-if value="{{ keyJoined }}" hint-placeholder-val="{{ false }}"><p>You're in Lincoln High Key Club. Got another code? Ask your club or company admin for one.</p></sc-if>
+<sc-if value="{{ jerr }}" hint-placeholder-val="{{ false }}"><p role="alert" style="color: #A3260F; font-weight: 600">{{ jerr }}</p></sc-if>
+</aside>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ v.profile }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px"><div style="display: flex; flex-direction: column; gap: 6px"><h1>Jordan Lee</h1><p>Riverside. Usually free on weekends and Wednesday afternoons.</p></div><div style="display: flex; gap: 36px"><div><p style="font: 700 46px/1 'Bricolage Grotesque', sans-serif; color: #0B6B3A">{{ total }}</p><p>approved hours</p></div><div><p style="font: 700 46px/1 'Bricolage Grotesque', sans-serif">{{ waiting }}</p><p>waiting</p></div></div></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 24px">
+<section class="c" style="display: flex; flex-direction: column; gap: 14px"><h2>My skills</h2><p>Pick what you can offer. Discover puts matching opportunities first.</p><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ skillChips }}" as="k" hint-placeholder-count="10"><button onClick="{{ k.go }}" aria-pressed="{{ k.on }}" style="{{ k.style }}">{{ k.label }}</button></sc-for></div></section>
+<section class="c" style="display: flex; flex-direction: column; gap: 14px"><h2>My public page</h2><p>{{ pubLine }}</p>
+<div style="display: flex; gap: 12px; align-items: flex-start"><input id="po" type="checkbox" checked="{{ pubOn }}" onChange="{{ togglePub }}" style="width: 22px; height: 22px; margin: 1px 0 0; accent-color: #0B6B3A; flex: none"><div><label for="po">Let anyone see my page</label><p class="m">Every page starts private. Turning yours on also puts you on the Riverside leaderboard, and you can opt out.</p></div></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="nk">Name to show</label><input class="i" id="nk" maxlength="20" autocomplete="off" value="{{ nick }}" onChange="{{ setNick }}"><p class="m">Use your first name or a nickname. Your last name, school and upcoming plans never show.</p></div>
+<button class="o" onClick="{{ goPublic }}" style="align-self: flex-start">See my public page</button></section>
+</div>
+<section class="c" style="display: flex; flex-direction: column; gap: 18px"><div style="display: flex; flex-direction: column; gap: 6px"><h2>Hours history</h2><p>Approved hours are yours. Choose which ones go on your public page and which go to a club or company. Internal hours stay with the club that approved them.</p><button class="b" onClick="{{ goRecord }}" style="align-self: flex-start; margin-top: 8px">Get a printable record</button></div>
+<div style="overflow-x: auto"><table class="t"><thead><tr><th scope="col" style="width: 9%">Date</th><th scope="col" style="width: 33%">Activity</th><th scope="col" style="width: 8%">Hours</th><th scope="col" style="width: 15%">Status</th><th scope="col" style="width: 22%">Shared with</th><th scope="col" style="width: 13%"><br></th></tr></thead><tbody>
+<sc-for list="{{ history }}" as="h" hint-placeholder-count="8"><tr><td>{{ h.date }}</td><th scope="row"><strong style="font-weight: 600; display: block">{{ h.title }}</strong><span class="m">{{ h.org }}</span></th><td>{{ h.hrs }}</td><td><span style="{{ h.pill }}">{{ h.status }}</span></td><td>{{ h.where }}</td><td><sc-if value="{{ h.can }}"><button class="o" onClick="{{ h.route }}" aria-label="{{ h.routeLabel }}">Share</button></sc-if><sc-if value="{{ h.fix }}"><button class="o" onClick="{{ h.fix }}" aria-label="{{ h.fixLabel }}">Fix and resend</button></sc-if></td></tr></sc-for>
+</tbody></table></div></section>
+</div>
+</sc-if>
+
+<sc-if value="{{ v.milestones }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-direction: column; gap: 8px"><h1>{{ tier }} tier</h1><p style="font-size: 19px">{{ toNext }}</p></div>
+<section class="c" style="display: flex; flex-direction: column; gap: 14px">
+<div role="img" aria-label="{{ trailAria }}" style="height: 18px; border-radius: 9px; background: #E4EAE2; overflow: hidden"><div style="{{ trailFill }}"></div></div>
+<div aria-hidden="true" style="display: flex; justify-content: space-between"><sc-for list="{{ stops }}" as="p" hint-placeholder-count="5"><span style="{{ p.style }}">{{ p.label }}<br>{{ p.h }}</span></sc-for></div>
+<p>You have {{ cert }} all-time hours approved by nonprofits. Tiers never reset. Unpublished ones count toward your tier too, but internal club hours don't.</p>
+</section>
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<div style="flex: 1 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+<section class="c" style="display: flex; flex-direction: column; gap: 20px"><div style="display: flex; flex-direction: column; gap: 6px"><h2>Special badges</h2><p>Nonprofits give these to volunteers who stand out.</p></div><sc-for list="{{ given }}" as="b" hint-placeholder-count="2"><div style="display: flex; gap: 14px; align-items: flex-start"><svg aria-hidden="true" width="56" height="56" viewBox="0 0 56 56" style="flex: none"><path d="M28 2l7 5 8.500-1 3.500 8 8 3.500-1 8.500 5 0-5 2 1 8.500-8 3.500-3.500 8-8.500-1-7 5-7-5-8.500 1-3.500-8-8-3.500 1-8.500-5-2 5 0-1-8.500 8-3.500 3.500-8 8.500 1Z" fill="#FFD98A"></path><path d="M28 39.500C21 34.500 17.500 31 17.500 26.500a5.700 5.700 0 0 1 10.500-3 5.700 5.700 0 0 1 10.500 3c0 4.500-3.500 8-10.500 13Z" fill="#452D00"></path></svg><div><strong style="font-weight: 600; display: block">{{ b.name }}</strong><span style="display: block">"{{ b.quote }}"</span><span class="m">{{ b.by }}</span></div></div></sc-for></section>
+<section class="c" style="display: flex; flex-direction: column; gap: 20px"><div style="display: flex; flex-direction: column; gap: 6px"><h2>Volunteer badges</h2><p>Each nonprofit designs its own. You get it the first time they approve your hours.</p></div><div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 20px"><sc-for list="{{ crew }}" as="b" hint-placeholder-count="3"><div style="display: flex; gap: 14px; align-items: center"><svg aria-hidden="true" width="56" height="56" viewBox="0 0 64 64" style="flex: none"><path d="{{ b.sd }}" fill="{{ b.bg }}"></path><path d="{{ b.yd }}" fill="{{ b.ink }}" transform="translate(17 17) scale(1.25)"></path></svg><div><strong style="font-weight: 600; display: block">{{ b.name }}</strong><span class="m">{{ b.by }}</span></div></div></sc-for></div></section>
+<section class="c" style="display: flex; flex-direction: column; gap: 20px"><h2>Badges from Scout</h2><div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 20px"><sc-for list="{{ badges }}" as="b" hint-placeholder-count="6"><div style="display: flex; gap: 14px; align-items: flex-start"><span style="{{ b.art }}" aria-hidden="true">{{ b.mark }}</span><div><strong style="font-weight: 600; display: block">{{ b.name }}</strong><span class="m" style="line-height: 1.45">{{ b.text }}</span></div></div></sc-for></div></section>
+</div>
+<section class="c" style="flex: 1 1 400px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 6px"><h2>December leaderboard</h2><p>{{ boardNote }}</p></div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px" role="group" aria-label="Leaderboard"><sc-for list="{{ boardTabs }}" as="t" hint-placeholder-count="2"><button onClick="{{ t.go }}" aria-pressed="{{ t.on }}" style="{{ t.style }}">{{ t.label }}</button></sc-for></div>
+<ol style="list-style: none; margin: 0; padding: 0"><sc-for list="{{ board }}" as="x" hint-placeholder-count="6"><li style="{{ x.style }}"><span style="width: 26px; font-weight: 700">{{ x.rank }}</span><span style="flex: 1">{{ x.name }}</span><strong style="font-weight: 600">{{ x.hrs }} h</strong></li></sc-for></ol>
+<sc-if value="{{ boardHint }}" hint-placeholder-val="{{ true }}"><p style="font-weight: 600">{{ boardHint }}</p></sc-if>
+<div style="display: flex; gap: 12px; align-items: flex-start; padding-top: 16px; border-top: 1px solid #E3E9E1"><input id="lb" type="checkbox" checked="{{ lbShow }}" onChange="{{ toggleLb }}" style="width: 22px; height: 22px; margin: 1px 0 0; accent-color: #0B6B3A; flex: none"><div><label for="lb">Show me on leaderboards</label><p class="m">Shows you as {{ shown }} with your hours for the month. Untick to opt out.</p></div></div>
+</section>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ v.pub }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 24px">
+<button class="l" onClick="{{ goProfile }}" style="align-self: flex-start">Back to Profile</button>
+<p style="background: #FFE7B3; border-radius: 12px; padding: 14px 18px; font-weight: 600">{{ pubBanner }}</p>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px"><div style="display: flex; flex-direction: column; gap: 6px"><h1>{{ shown }}</h1><p style="font-weight: 600; color: #0B6B3A">{{ tier }} tier</p><p>Volunteers around Riverside. Offers {{ mySkills }}.</p></div><div><p style="font: 700 46px/1 'Bricolage Grotesque', sans-serif; color: #0B6B3A">{{ pubTotal }}</p><p>published hours</p></div></div>
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<section class="c" style="flex: 999 1 460px; display: flex; flex-direction: column; gap: 4px"><h2 style="margin-bottom: 12px">Volunteering</h2><sc-for list="{{ pubList }}" as="h" hint-placeholder-count="4"><div style="display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid #E3E9E1"><div><strong style="font-weight: 600; display: block">{{ h.title }}</strong><span class="m">{{ h.pubOrg }}, {{ h.month }}</span></div><strong style="font-weight: 600; white-space: nowrap">{{ h.hrs }} h</strong></div></sc-for></section>
+<section class="c" style="flex: 1 1 340px; display: flex; flex-direction: column; gap: 20px"><h2>Badges</h2><sc-for list="{{ given }}" as="b" hint-placeholder-count="2"><div style="display: flex; gap: 14px; align-items: flex-start"><svg aria-hidden="true" width="56" height="56" viewBox="0 0 56 56" style="flex: none"><path d="M28 2l7 5 8.500-1 3.500 8 8 3.500-1 8.500 5 0-5 2 1 8.500-8 3.500-3.500 8-8.500-1-7 5-7-5-8.500 1-3.500-8-8-3.500 1-8.500-5-2 5 0-1-8.500 8-3.500 3.500-8 8.500 1Z" fill="#FFD98A"></path><path d="M28 39.500C21 34.500 17.500 31 17.500 26.500a5.700 5.700 0 0 1 10.500-3 5.700 5.700 0 0 1 10.500 3c0 4.500-3.500 8-10.500 13Z" fill="#452D00"></path></svg><div><strong style="font-weight: 600; display: block">{{ b.name }}</strong><span style="display: block">"{{ b.quote }}"</span><span class="m">{{ b.by }}</span></div></div></sc-for><sc-for list="{{ crew }}" as="b" hint-placeholder-count="3"><div style="display: flex; gap: 14px; align-items: center"><svg aria-hidden="true" width="56" height="56" viewBox="0 0 64 64" style="flex: none"><path d="{{ b.sd }}" fill="{{ b.bg }}"></path><path d="{{ b.yd }}" fill="{{ b.ink }}" transform="translate(17 17) scale(1.25)"></path></svg><div><strong style="font-weight: 600; display: block">{{ b.name }}</strong><span class="m">{{ b.by }}</span></div></div></sc-for><sc-for list="{{ earned }}" as="b" hint-placeholder-count="4"><div style="display: flex; gap: 14px; align-items: flex-start"><span style="{{ b.art }}" aria-hidden="true">{{ b.mark }}</span><div><strong style="font-weight: 600; display: block">{{ b.name }}</strong><span class="m" style="line-height: 1.45">{{ b.text }}</span></div></div></sc-for></section>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ v.record }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<button class="l" onClick="{{ goProfile }}" style="align-self: flex-start">Back to Profile</button>
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<article style="flex: 999 1 560px; min-width: 0; background: #fff; border: 1px solid #C9D3C8; padding: clamp(24px, 5vw, 56px); box-sizing: border-box; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; padding-bottom: 20px; border-bottom: 2px solid #16241C"><div style="display: flex; flex-direction: column; gap: 6px"><p style="font-weight: 600; color: #0B6B3A">Scout volunteer record</p><h1>Jordan Lee</h1><p>August 15 to December 28, 2026</p></div><div><p style="font: 700 46px/1 'Bricolage Grotesque', sans-serif">{{ rec.total }}</p><p>approved hours</p></div></div>
+<sc-for list="{{ rec.parts }}" as="g"><section style="display: flex; flex-direction: column"><h2 style="margin-bottom: 10px">{{ g.head }}</h2><sc-for list="{{ g.rows }}" as="h"><div style="display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid #E3E9E1"><div><strong style="font-weight: 600; display: block">{{ h.title }}</strong><span class="m">{{ h.line }}</span></div><strong style="font-weight: 600; white-space: nowrap">{{ h.right }}</strong></div></sc-for></section></sc-for>
+<div style="border-top: 2px solid #16241C; padding-top: 18px; display: flex; flex-direction: column; gap: 6px"><p>Every entry was approved by the organization listed. Made on December 28, 2026.</p><p><strong style="font-weight: 600">Check code: K7QM-4XDP.</strong> Anyone with this page can enter the code on Scout to see that it's real.</p></div>
+</article>
+<aside class="c" style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 16px"><h2>Your record</h2><p>Use it for a resume or college application. Only you can make one.</p>
+<div style="display: flex; gap: 12px; align-items: flex-start"><input id="ri" type="checkbox" checked="{{ rec.int }}" onChange="{{ rec.flipInt }}" style="width: 22px; height: 22px; margin: 1px 0 0; accent-color: #0B6B3A; flex: none"><label for="ri">Include internal club hours</label></div>
+<div style="display: flex; gap: 12px; align-items: flex-start"><input id="rb" type="checkbox" checked="{{ rec.sp }}" onChange="{{ rec.flipSp }}" style="width: 22px; height: 22px; margin: 1px 0 0; accent-color: #0B6B3A; flex: none"><label for="rb">Include special badges</label></div>
+<button class="b" onClick="{{ rec.print }}">Print or save as PDF</button></aside>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isAdmin }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px"><div style="flex: 1 1 400px; display: flex; flex-direction: column; gap: 8px"><h1>{{ pg.h1 }}</h1><p style="font-size: 18px; max-width: 64ch">{{ pg.lead }}</p></div><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ pg.btns }}" as="a"><button class="{{ a.cls }}" onClick="{{ a.go }}">{{ a.label }}</button></sc-for></div></div>
+<sc-if value="{{ pg.tiles }}"><div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 16px"><sc-for list="{{ pg.tiles }}" as="x"><button class="c oc" onClick="{{ x.go }}" style="gap: 4px"><span style="font: 700 46px/1 'Bricolage Grotesque', sans-serif">{{ x.n }}</span><span style="{{ x.tagStyle }}">{{ x.label }}</span></button></sc-for></div></sc-if>
+<sc-if value="{{ pg.filters }}"><div style="display: flex; flex-wrap: wrap; gap: 8px 28px"><sc-for list="{{ pg.filters }}" as="g"><div role="group" aria-label="{{ g.label }}" style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ g.opts }}" as="k"><button onClick="{{ k.go }}" aria-pressed="{{ k.on }}" style="{{ k.style }}">{{ k.label }}</button></sc-for></div></sc-for></div></sc-if>
+<sc-if value="{{ pg.tbl }}"><section class="c"><div style="overflow-x: auto"><table class="t"><thead><tr><sc-for list="{{ pg.tbl.cols }}" as="h"><th scope="col">{{ h }}</th></sc-for></tr></thead><tbody><sc-for list="{{ pg.tbl.rows }}" as="w"><tr><sc-for list="{{ w.cells }}" as="d"><td><sc-if value="{{ d.txt }}"><span style="{{ d.style }}">{{ d.txt }}</span></sc-if><sc-if value="{{ d.go }}"><button class="o" onClick="{{ d.go }}" aria-label="{{ d.aria }}">{{ d.label }}</button></sc-if></td></sc-for></tr></sc-for></tbody></table></div><sc-if value="{{ pg.tbl.empty }}"><p class="m">{{ pg.tbl.empty }}</p></sc-if></section></sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 24px"><sc-for list="{{ pg.main }}" as="c" hint-placeholder-count="2">
+<section class="c" style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; padding-bottom: 10px"><div style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 6px"><h2>{{ c.h }}</h2><sc-if value="{{ c.sub }}"><p>{{ c.sub }}</p></sc-if></div><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ c.btns }}" as="a"><button class="{{ a.cls }}" onClick="{{ a.go }}">{{ a.label }}</button></sc-for></div></div>
+<sc-for list="{{ c.rows }}" as="w" hint-placeholder-count="2"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 14px 0; border-top: 1px solid #E3E9E1"><div style="flex: 1 1 150px; display: flex; flex-direction: column; gap: 3px"><strong style="font-weight: 600">{{ w.name }}</strong><sc-if value="{{ w.text }}"><span class="m" style="line-height: 1.45">{{ w.text }}</span></sc-if><sc-if value="{{ w.quote }}"><span style="line-height: 1.45">"{{ w.quote }}"</span></sc-if></div><sc-if value="{{ w.tag }}"><span style="{{ w.tagStyle }}">{{ w.tag }}</span></sc-if><sc-if value="{{ w.has }}"><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ w.acts }}" as="a"><button class="{{ a.cls }}" onClick="{{ a.go }}" aria-label="{{ a.aria }}">{{ a.label }}</button></sc-for></div></sc-if></div></sc-for>
+<sc-if value="{{ c.badge }}"><div style="display: flex; align-items: center; gap: 16px; padding: 4px 0 18px"><svg aria-hidden="true" width="96" height="96" viewBox="0 0 64 64" style="flex: none"><path d="{{ c.badge.sd }}" fill="{{ c.badge.bg }}"></path><path d="{{ c.badge.yd }}" fill="{{ c.badge.ink }}" transform="translate(17 17) scale(1.25)"></path></svg><div style="display: flex; flex-direction: column; gap: 4px"><strong style="font: 700 21px/1.2 'Bricolage Grotesque', sans-serif">{{ c.badge.name }}</strong><span class="m">{{ c.badge.by }}</span></div></div></sc-if>
+<sc-if value="{{ c.fields }}"><div style="display: flex; flex-direction: column; gap: 18px"><sc-for list="{{ c.fields }}" as="f"><div style="display: flex; flex-direction: column; gap: 6px">
+<sc-if value="{{ f.isInfo }}"><p class="m">{{ f.label }}</p><p style="font-weight: 600">{{ f.value }}</p></sc-if>
+<sc-if value="{{ f.isText }}"><label for="{{ f.id }}">{{ f.label }}</label><input class="i" id="{{ f.id }}" type="{{ f.type }}" placeholder="{{ f.ph }}" autocomplete="off" value="{{ f.value }}" onChange="{{ f.set }}"></sc-if>
+<sc-if value="{{ f.isArea }}"><label for="{{ f.id }}">{{ f.label }}</label><textarea class="i" id="{{ f.id }}" rows="3" value="{{ f.value }}" onChange="{{ f.set }}"></textarea></sc-if>
+<sc-if value="{{ f.isPick }}"><p style="font-weight: 600">{{ f.label }}</p><div role="group" aria-label="{{ f.label }}" style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ f.opts }}" as="k"><button type="button" onClick="{{ k.go }}" aria-pressed="{{ k.on }}" style="{{ k.style }}">{{ k.label }}</button></sc-for></div></sc-if>
+<sc-if value="{{ f.isCheck }}"><div style="display: flex; gap: 12px; align-items: flex-start"><input id="{{ f.id }}" type="checkbox" checked="{{ f.value }}" onChange="{{ f.set }}" style="width: 22px; height: 22px; margin: 1px 0 0; accent-color: #0B6B3A; flex: none"><label for="{{ f.id }}">{{ f.label }}</label></div></sc-if>
+<sc-if value="{{ f.hint }}"><p class="m">{{ f.hint }}</p></sc-if>
+</div></sc-for></div></sc-if>
+<sc-if value="{{ c.empty }}"><p class="m">{{ c.empty }}</p></sc-if>
+</section></sc-for></div>
+<sc-if value="{{ pg.side }}"><div style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 24px"><sc-for list="{{ pg.side }}" as="c" hint-placeholder-count="2">
+<section class="c" style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; padding-bottom: 10px"><div style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 6px"><h2>{{ c.h }}</h2><sc-if value="{{ c.sub }}"><p>{{ c.sub }}</p></sc-if></div><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ c.btns }}" as="a"><button class="{{ a.cls }}" onClick="{{ a.go }}">{{ a.label }}</button></sc-for></div></div>
+<sc-for list="{{ c.rows }}" as="w" hint-placeholder-count="2"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 14px 0; border-top: 1px solid #E3E9E1"><div style="flex: 1 1 150px; display: flex; flex-direction: column; gap: 3px"><strong style="font-weight: 600">{{ w.name }}</strong><sc-if value="{{ w.text }}"><span class="m" style="line-height: 1.45">{{ w.text }}</span></sc-if><sc-if value="{{ w.quote }}"><span style="line-height: 1.45">"{{ w.quote }}"</span></sc-if></div><sc-if value="{{ w.tag }}"><span style="{{ w.tagStyle }}">{{ w.tag }}</span></sc-if><sc-if value="{{ w.has }}"><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ w.acts }}" as="a"><button class="{{ a.cls }}" onClick="{{ a.go }}" aria-label="{{ a.aria }}">{{ a.label }}</button></sc-for></div></sc-if></div></sc-for>
+<sc-if value="{{ c.badge }}"><div style="display: flex; align-items: center; gap: 16px; padding: 4px 0 18px"><svg aria-hidden="true" width="96" height="96" viewBox="0 0 64 64" style="flex: none"><path d="{{ c.badge.sd }}" fill="{{ c.badge.bg }}"></path><path d="{{ c.badge.yd }}" fill="{{ c.badge.ink }}" transform="translate(17 17) scale(1.25)"></path></svg><div style="display: flex; flex-direction: column; gap: 4px"><strong style="font: 700 21px/1.2 'Bricolage Grotesque', sans-serif">{{ c.badge.name }}</strong><span class="m">{{ c.badge.by }}</span></div></div></sc-if>
+<sc-if value="{{ c.fields }}"><div style="display: flex; flex-direction: column; gap: 18px"><sc-for list="{{ c.fields }}" as="f"><div style="display: flex; flex-direction: column; gap: 6px">
+<sc-if value="{{ f.isInfo }}"><p class="m">{{ f.label }}</p><p style="font-weight: 600">{{ f.value }}</p></sc-if>
+<sc-if value="{{ f.isText }}"><label for="{{ f.id }}">{{ f.label }}</label><input class="i" id="{{ f.id }}" type="{{ f.type }}" placeholder="{{ f.ph }}" autocomplete="off" value="{{ f.value }}" onChange="{{ f.set }}"></sc-if>
+<sc-if value="{{ f.isArea }}"><label for="{{ f.id }}">{{ f.label }}</label><textarea class="i" id="{{ f.id }}" rows="3" value="{{ f.value }}" onChange="{{ f.set }}"></textarea></sc-if>
+<sc-if value="{{ f.isPick }}"><p style="font-weight: 600">{{ f.label }}</p><div role="group" aria-label="{{ f.label }}" style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ f.opts }}" as="k"><button type="button" onClick="{{ k.go }}" aria-pressed="{{ k.on }}" style="{{ k.style }}">{{ k.label }}</button></sc-for></div></sc-if>
+<sc-if value="{{ f.isCheck }}"><div style="display: flex; gap: 12px; align-items: flex-start"><input id="{{ f.id }}" type="checkbox" checked="{{ f.value }}" onChange="{{ f.set }}" style="width: 22px; height: 22px; margin: 1px 0 0; accent-color: #0B6B3A; flex: none"><label for="{{ f.id }}">{{ f.label }}</label></div></sc-if>
+<sc-if value="{{ f.hint }}"><p class="m">{{ f.hint }}</p></sc-if>
+</div></sc-for></div></sc-if>
+<sc-if value="{{ c.empty }}"><p class="m">{{ c.empty }}</p></sc-if>
+</section></sc-for></div></sc-if>
+</div>
+</div>
+</sc-if>
+</main>
+
+<sc-if value="{{ log }}" hint-placeholder-val="{{ false }}">
+<div style="position: fixed; inset: 0; z-index: 40; background: rgba(14,28,20,.55); display: flex; align-items: flex-start; justify-content: center; padding: 60px 16px 20px; overflow: auto">
+<form role="dialog" aria-modal="true" aria-labelledby="lgh" class="c" onSubmit="{{ saveLog }}" style="width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 18px; margin: 0">
+<div style="display: flex; flex-direction: column; gap: 6px"><h2 id="lgh">{{ log.head }}</h2><p>{{ log.sub }}</p></div>
+<sc-if value="{{ log.askTitle }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 6px"><label for="lt">What did you help with?</label><input class="i" id="lt" placeholder="Library book sale" value="{{ log.title }}" onChange="{{ lTitle }}"></div></sc-if>
+<div style="display: flex; gap: 14px"><div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px"><label for="ld">Date</label><input class="i" id="ld" type="date" value="{{ log.date }}" onChange="{{ lDate }}"></div><div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px"><label for="lh">Hours</label><input class="i" id="lh" type="number" min="0.5" max="24" step="0.5" value="{{ log.hrs }}" onChange="{{ lHrs }}"></div></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="ln">Notes (optional)</label><textarea class="i" id="ln" rows="3" value="{{ log.note }}" onChange="{{ lNote }}"></textarea></div>
+<button class="o" type="button" onClick="{{ lPhoto }}" aria-pressed="{{ log.photo }}" style="align-self: flex-start">{{ photoLabel }}</button>
+<sc-if value="{{ log.err }}" hint-placeholder-val="{{ false }}"><p role="alert" style="color: #A3260F; font-weight: 600">{{ log.err }}</p></sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 10px"><button class="b" type="submit">Send for approval</button><button class="o" type="button" onClick="{{ closeLog }}">Cancel</button></div>
+</form>
+</div>
+</sc-if>
+
+<sc-if value="{{ dlg }}" hint-placeholder-val="{{ false }}">
+<div style="position: fixed; inset: 0; z-index: 40; background: rgba(14,28,20,.55); display: flex; align-items: flex-start; justify-content: center; padding: 60px 16px 20px; overflow: auto">
+<form role="dialog" aria-modal="true" aria-labelledby="dgh" class="c" onSubmit="{{ dlg.save }}" style="width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 18px; margin: 0">
+<div style="display: flex; flex-direction: column; gap: 6px"><h2 id="dgh">{{ dlg.head }}</h2><p>{{ dlg.sub }}</p></div>
+<div><sc-for list="{{ dlg.rows }}" as="w" hint-placeholder-count="3"><div style="border-top: 1px solid #E3E9E1; padding: 14px 0; display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center"><label for="{{ w.id }}" style="flex: 1 1 100%; display: flex; gap: 14px; align-items: flex-start; cursor: pointer"><input id="{{ w.id }}" type="checkbox" checked="{{ w.on }}" disabled="{{ w.off }}" onChange="{{ w.go }}" style="width: 22px; height: 22px; margin: 1px 0 0; accent-color: #0B6B3A; flex: none"><span style="flex: 1"><span style="display: block">{{ w.name }}</span><span class="m" style="font-weight: 400; display: block">{{ w.text }}</span><sc-if value="{{ w.why }}"><span style="font-weight: 600; color: #8A3B00; display: block">{{ w.why }}</span></sc-if></span><span>{{ w.right }}</span></label><sc-if value="{{ w.ask }}"><button type="button" class="o" style="margin-left: 36px" onClick="{{ w.ask }}">Ask for an exception</button></sc-if></div></sc-for></div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px"><sc-if value="{{ dlg.any }}" hint-placeholder-val="{{ true }}"><button class="b" type="submit">{{ dlg.cta }}</button></sc-if><button class="o" type="button" onClick="{{ closeDlg }}">{{ dlg.close }}</button></div>
+</form>
+</div>
+</sc-if>
+
+<sc-if value="{{ fm }}" hint-placeholder-val="{{ false }}">
+<div style="position: fixed; inset: 0; z-index: 40; background: rgba(14,28,20,.55); display: flex; align-items: flex-start; justify-content: center; padding: 40px 16px 20px; overflow: auto">
+<form role="dialog" aria-modal="true" aria-labelledby="fmh" class="c" onSubmit="{{ fm.save }}" style="width: 100%; max-width: 560px; display: flex; flex-direction: column; gap: 18px; margin: 0">
+<div style="display: flex; flex-direction: column; gap: 6px"><h2 id="fmh">{{ fm.head }}</h2><p>{{ fm.sub }}</p></div>
+<sc-for list="{{ fm.fields }}" as="f"><div style="display: flex; flex-direction: column; gap: 6px">
+<sc-if value="{{ f.isInfo }}"><p class="m">{{ f.label }}</p><p style="font-weight: 600">{{ f.value }}</p></sc-if>
+<sc-if value="{{ f.isText }}"><label for="{{ f.id }}">{{ f.label }}</label><input class="i" id="{{ f.id }}" type="{{ f.type }}" placeholder="{{ f.ph }}" autocomplete="off" value="{{ f.value }}" onChange="{{ f.set }}"></sc-if>
+<sc-if value="{{ f.isArea }}"><label for="{{ f.id }}">{{ f.label }}</label><textarea class="i" id="{{ f.id }}" rows="3" value="{{ f.value }}" onChange="{{ f.set }}"></textarea></sc-if>
+<sc-if value="{{ f.isPick }}"><p style="font-weight: 600">{{ f.label }}</p><div role="group" aria-label="{{ f.label }}" style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ f.opts }}" as="k"><button type="button" onClick="{{ k.go }}" aria-pressed="{{ k.on }}" style="{{ k.style }}">{{ k.label }}</button></sc-for></div></sc-if>
+<sc-if value="{{ f.isCheck }}"><div style="display: flex; gap: 12px; align-items: flex-start"><input id="{{ f.id }}" type="checkbox" checked="{{ f.value }}" onChange="{{ f.set }}" style="width: 22px; height: 22px; margin: 1px 0 0; accent-color: #0B6B3A; flex: none"><label for="{{ f.id }}">{{ f.label }}</label></div></sc-if>
+<sc-if value="{{ f.hint }}"><p class="m">{{ f.hint }}</p></sc-if>
+</div></sc-for>
+<sc-if value="{{ fm.err }}"><p role="alert" style="color: #A3260F; font-weight: 600">{{ fm.err }}</p></sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 10px"><button class="b" type="submit">{{ fm.cta }}</button><button class="o" type="button" onClick="{{ closeFm }}">{{ fm.close }}</button></div>
+</form>
+</div>
+</sc-if>
+
+<div role="status" style="position: fixed; left: 16px; right: 16px; bottom: 24px; z-index: 50; display: flex; justify-content: center; pointer-events: none">
+<sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}"><div style="pointer-events: auto; background: #16241C; border-radius: 12px; padding: 8px 10px 8px 20px; display: flex; align-items: center; gap: 14px; max-width: 560px"><span style="color: #fff">{{ toast }}</span><sc-if value="{{ undo }}" hint-placeholder-val="{{ false }}"><button onClick="{{ undo }}" style="min-height: 44px; padding: 0 8px; border: 0; background: none; color: #FFD27A; font-weight: 700">Undo</button></sc-if><button onClick="{{ closeToast }}" style="min-height: 44px; padding: 0 8px; border: 0; background: none; color: #fff; font-weight: 600">Close</button></div></sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1240}}'>
+const RP='Riverside Food Pantry', CC='Creekside Conservancy', SP='Second Chance Pups', OP='Open Page Literacy', NHS='Lincoln High NHS';
+const OPPS=[
+{id:'s1',type:'shift',title:'Saturday pantry sort',org:RP,mi:1.2,t:['Sat','9','Jan'],when:'Sat, Jan 9, 9:00 AM to 12:00 PM',place:'410 Mill Street',hrs:3,note:'4 spots left',skills:['Organizing'],age:'14 and up',bring:'Closed-toe shoes, water bottle',contact:'Marcus Reed, shift lead',about:'Check dates, sort donated food and pack family boxes for Monday pickup. A shift lead shows you everything when you arrive.'},
+{id:'p2',type:'project',title:'Monthly bookkeeping',org:RP,mi:0,t:['About','8','weeks'],when:'About 2 hours a week, on your schedule',place:'Remote',note:'Picks 1 person',skills:['Accounting','Spreadsheets'],age:'16 and up',bring:'A laptop',contact:'Elena Ruiz, director',about:'Enter donation receipts into a spreadsheet, match them to the bank statement and flag anything that looks off. The director reviews your work each week.'},
+{id:'c1',type:'club',title:'Freshman tutoring night',org:NHS,mi:0.4,t:['Wed','13','Jan'],when:'Wed, Jan 13, 3:30 to 5:00 PM',place:'Lincoln High library',hrs:1.5,note:'NHS members only',skills:['Tutoring'],age:'NHS members',bring:'Your student ID',contact:'Priya N., NHS officer',about:'Help ninth graders with algebra and biology before finals. Pick your subject when you check in.'},
+{id:'s2',type:'shift',title:'Creek trail cleanup',org:CC,mi:2.8,t:['Sun','10','Jan'],when:'Sun, Jan 10, 1:00 to 3:30 PM',place:'Creekside trailhead, north lot',hrs:2.5,note:'11 spots left',skills:['Outdoors'],age:'12 and up',bring:'Boots, long sleeves. Gloves are provided',contact:'Tom Avery, crew lead',about:'Walk a mile of trail in small crews, picking up litter and clearing fallen branches.'},
+{id:'p4',type:'project',title:'Translate tutoring flyers',org:OP,mi:0,t:['About','3','weeks'],when:'About 6 hours in total',place:'Remote',note:'Picks 2 people',skills:['Spanish','Writing'],age:'14 and up',bring:'Nothing',contact:'Dana Whitfield, director',about:'Turn three one-page flyers into clear, friendly Spanish so more families hear about free reading tutors.'},
+{id:'s3',type:'shift',title:'Shelter dog walking',org:SP,mi:4.1,t:['Sat','16','Jan'],when:'Sat, Jan 16, 10:00 AM to 12:00 PM',place:'88 Orchard Road',hrs:2,note:'2 spots left',skills:['Animal care'],age:'16 and up',bring:'Clothes that can get muddy',contact:'Jo Kim, volunteer lead',about:'Walk two or three dogs with a partner and note how each one does on the leash.'},
+{id:'p3',type:'project',title:'Adoption photos',org:SP,mi:4.1,t:['About','4','weeks'],when:'About 3 hours a week, weekends',place:'88 Orchard Road',note:'Picks 1 person',skills:['Photography'],age:'14 and up',bring:'A camera or phone',contact:'Jo Kim, volunteer lead',about:'Take warm, clear portraits of dogs waiting for homes. The shelter posts them on its adoption page.'},
+{id:'c2',type:'club',title:'Basketball concession stand',org:NHS,mi:0.4,t:['Fri','15','Jan'],when:'Fri, Jan 15, 6:00 to 9:00 PM',place:'Lincoln High gym',hrs:3,note:'NHS members only',skills:['Organizing'],age:'NHS members',bring:'Your student ID',contact:'Priya N., NHS officer',about:'Sell snacks at the home game and help close up. Proceeds go to the NHS service fund.'}];
+const SK=['Accounting','Animal care','Organizing','Outdoors','Photography','Spanish','Spreadsheets','Tutoring','Writing'];
+const HRS=[
+{d:'Dec 19',title:'Pantry sorting',org:RP,hrs:3,ok:1,to:[],pub:false},{d:'Dec 12',title:'Winter concert ushers',org:NHS,hrs:2.5,ok:1,int:1,to:['nhs'],pub:false},{d:'Dec 8',title:'Website refresh',org:OP,hrs:1.5,ok:0,proj:1,to:[],pub:false,note:'Sketched the new homepage and sign-up page.'},{d:'Dec 5',title:'Park planting',org:CC,hrs:5,ok:0,rej:'The planting ran 3 hours. Please change it and send it again.',to:[],pub:false},{d:'Nov 21',title:'Creek trail cleanup',org:CC,hrs:3,ok:1,to:['nhs'],pub:true},{d:'Nov 10',title:'Peer tutoring',org:NHS,hrs:1.5,ok:1,int:1,to:['nhs'],pub:false},{d:'Oct 24',title:'Fall food drive',org:RP,hrs:4,ok:1,to:['nhs'],pub:true},{d:'Oct 6',title:'Open house guides',org:NHS,hrs:2,ok:1,int:1,to:['nhs'],pub:false},{d:'Aug 15',title:'Adoption day',org:SP,hrs:4,ok:1,to:[],pub:true}].map((h,i)=>({...h,id:'h'+i,remote:!!h.proj}));
+const GR={nhs:{name:NHS,short:'NHS'},key:{name:'Lincoln High Key Club',short:'Key Club'}};
+const GIVEN=[{name:'Dependable',quote:'Stayed late to finish the last pallet without being asked.',by:RP+', October'},{name:'Calm with new dogs',quote:'Got our shyest dog walking on a leash in one afternoon.',by:SP+', August'}];
+const AREA=[['Sam',14],['Aisha',11.5],['Diego',8],['Birdie',4],['Lucas',2.5],['Mina',1.5]], CLUB=[['Priya',9],['Aisha',7.5],['Theo',5],['Grace',4],['Omar',2]];
+const MONTH={Jan:'January',Aug:'August',Sep:'September',Oct:'October',Nov:'November',Dec:'December'};
+const ACC={volunteer:{name:'Jordan Lee',short:'Volunteer',role:'Volunteer',init:'JL',bg:'#0B6B3A'},club:{name:NHS,short:'NHS officer',role:'Club officer',init:'NH',bg:'#26357A'},nonprofit:{name:'Kids Code Workshop',short:'Kids Code',role:'Nonprofit manager',init:'KC',bg:'#7A2E12'}};
+ACC.review={name:'Riverside Reading Room',short:'In review',role:'Waiting for Scout to check it',init:'RR',bg:'#4A4F57'};
+ACC.adviser={name:NHS,short:'NHS adviser',role:"Club adviser, Ms. Alvarez's view",init:'NH',bg:'#26357A'};
+ACC.scout={name:'Scout',short:'Scout admin',role:'Site admin, only for you',init:'S',bg:'#16241C'};
+const CKN=['Name and address match the IRS record','The website or social page is real and current','The email belongs to the organization','You called a number from their website, not from this form','A search turned up nothing worrying'];
+const CKC=['The school or company is real','The email ending belongs to it','The adviser is on the staff page, or the office confirmed them'];
+const AQ=[{id:'v1',kind:'np',name:'Harbor Youth Soccer',d:'Dec 27',by:'Lena Brandt, program director',f:[['IRS record','Found. 501(c)(3) public charity, 9 Dock Street'],['Email','lena@harboryouthsoccer.example, confirmed'],['Wants help with','Coaching ages 6 to 10, snack table, field setup']]},{id:'v2',kind:'np',name:'Grace Street Church Pantry',d:'Dec 26',by:'Paul Osei, pantry lead',warn:'No IRS record',f:[['IRS record',"Not found. Churches don't have to register, so check this one by phone"],['Email','pantry@gracestreet.example, confirmed'],['Wants help with','Packing groceries on Thursdays']]},{id:'v3',kind:'club',name:'Eastview Robotics Club',d:'Dec 27',by:'Mr. Dole, adviser',f:[['School','Eastview High School'],['Email','dole@eastviewhigh.example, confirmed'],['Goal','20 outside hours by May 15']]}];
+const RPT=[{id:'r1',d:'Dec 28',by:'Maya',under:1,vs:'Curt, Bright Lot Cleanup',kind:'np',reason:'Asked to move the chat off Scout',note:'I said no and he asked again.',about:'Lot cleanup crew',msgs:[['Curt','Thanks for signing up. What is your number? Texting is easier for me.'],['Maya','I would rather keep it on here.'],['Curt','It will only take a second, just send it over.']]},{id:'r2',d:'Dec 26',by:'Marcus Reed',vs:'Dev',kind:'vol',reason:'Spam or selling something',note:'',about:'Saturday pantry sort',msgs:[['Dev','Hey, I am selling candy bars for my team, want some?'],['Marcus Reed','Please keep this chat about the shift.']]}];
+const PPL=[['Riverside Food Pantry','Nonprofit',''],['Creekside Conservancy','Nonprofit',''],['Second Chance Pups','Nonprofit',''],['Open Page Literacy','Nonprofit',''],['Kids Code Workshop','Nonprofit',''],['Bright Lot Cleanup','Nonprofit',''],['Lincoln High NHS','Club',''],['Lincoln High Key Club','Club',''],['Jordan Lee','Volunteer','Under 18'],['Maya Torres','Volunteer','Under 18'],['Dev Shah','Volunteer','Under 18']].map(([n,k,x])=>({n,k,x}));
+const TABS={scout:['Overview','Nonprofits','Clubs','Reported chats','Accounts','Activity'],adviser:['Overview','Members','Opportunities','Reports','Settings'],club:['Overview','Members'],nonprofit:['Home','Opportunities','Hours','Organization'],review:['Status']};
+const KCW='Kids Code Workshop', ME='Jordan Lee';
+const KC=[{id:'k1',type:'shift',title:'Saturday Scratch club',org:KCW,mi:1.9,t:['Sat','9','Jan'],when:'Sat, Jan 9, 10:00 AM to 12:00 PM',place:'Mill Street Library',hrs:2,note:'2 spots left',skills:['Tutoring'],age:'14 and up',bring:'Nothing',contact:'Kids Code staff',about:'Sit with kids aged 7 to 10 while they build their first games, and help when they get stuck.'},
+{id:'k2',type:'project',title:'Curriculum slides',org:KCW,mi:0,t:['About','5','weeks'],when:'About 2 hours a week',place:'Remote',note:'Picks 1 person',skills:['Writing'],age:'14 and up',bring:'A laptop',contact:'Kids Code staff',about:'Turn six lesson outlines into clear, friendly slides for our spring classes.'}];
+const FD='Fall food drive',CT='Creek trail cleanup',OH='Open house guides',PT='Peer tutoring',WC='Winter concert ushers';
+const E=(d,title,org,hrs,int)=>({d,title,org,hrs,int});
+const MEM=[{n:'Aisha Karim',email:1,log:[E('Dec 13','Pantry sorting',RP,5),E('Dec 12',WC,NHS,2.5,1),E('Nov 14','Library story time',OP,6),E('Nov 10',PT,NHS,3.5,1),E('Oct 24',FD,RP,4),E('Oct 6',OH,NHS,2,1)]},
+{n:'Ben Walsh',email:0,log:[E('Nov 21',CT,CC,1)]},
+{n:'Elena Cruz',email:1,log:[E('Nov 21',CT,CC,3),E('Nov 15','Shelter weekend',SP,8.5),E('Nov 10',PT,NHS,6,1),E('Oct 24',FD,RP,4),E('Oct 6',OH,NHS,4,1)]},
+{n:'Grace Lin',email:1,log:[E('Dec 12',WC,NHS,2.5,1),E('Dec 5','Library story time',OP,1.5),E('Nov 21',CT,CC,1.5),E('Nov 10',PT,NHS,2.5,1),E('Oct 24',FD,RP,4)]},
+{n:ME,email:1,role:'Officer'},
+{n:'Omar Haddad',email:1,log:[E('Dec 12',WC,NHS,2,1),E('Nov 21',CT,CC,3)]},
+{n:'Priya Nair',email:1,role:'Officer',log:[E('Dec 12',WC,NHS,2.5,1),E('Dec 5','Adoption fair',SP,6.5),E('Nov 21',CT,CC,3),E('Nov 10',PT,NHS,5.5,1),E('Nov 7','Park planting',CC,3.5),E('Oct 24',FD,RP,4),E('Oct 6',OH,NHS,2,1)]},
+{n:'Theo Ross',email:1,log:[E('Dec 19','Pantry sorting',RP,3),E('Dec 12',WC,NHS,2,1),E('Nov 21',CT,CC,2),E('Nov 10',PT,NHS,2,1),E('Oct 24',FD,RP,4),E('Oct 6',OH,NHS,2,1)]}];
+const CAUSES=['Food','Animals','Environment','Education','Arts','Health','Faith','Politics'];
+const OI={[RP]:['Food',1.2],[CC]:['Environment',2.8],[SP]:['Animals',4.1],[OP]:['Education',1.6],[KCW]:['Education',1.9]};
+const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const isoOf=(d)=>{const [m,n]=d.split(' ');return '2026-'+String(MN.indexOf(m)+1).padStart(2,'0')+'-'+n.padStart(2,'0');};
+const sayDay=(x)=>{const q=x.split('-').map(Number);return new Date(q[0],q[1]-1,q[2]).toLocaleDateString('en-US',{month:'short',day:'numeric'});};
+const SHAPE={Circle:'M32 2a30 30 0 1 0 0 60a30 30 0 1 0 0-60Z',Hexagon:'M32 1l27 15.500v31L32 63 5 47.500v-31Z',Shield:'M32 1l27 9v21c0 15-11 27-27 32C16 58 5 46 5 31V10Z'};
+const SYM={Heart:'M12 20C6 15.500 3 12.500 3 8.800A4.600 4.600 0 0 1 12 7a4.600 4.600 0 0 1 9 1.800c0 3.700-3 6.700-9 11.200Z',Star:'M12 2.500l2.900 6.200 6.800.8-5 4.700 1.300 6.800-6-3.400L6 21l1.300-6.800-5-4.700 6.800-.8Z',Leaf:'M20 4C10 4 4 8.500 4 15c0 1.800.5 3.300 1.300 4.500L14 11l-7.200 10c1 .6 2.200 1 3.700 1C17 22 20 15 20 4Z',Bolt:'M13.500 2 5 14h6l-1.500 8L19 10h-6.500Z',House:'M12 3 2.500 11H5v10h5v-6h4v6h5V11h2.500Z'};
+const COL={Green:['#0B6B3A','#fff'],Rust:['#7A2E12','#fff'],Navy:['#26357A','#fff'],Teal:['#0B5F6B','#fff'],Gold:['#FFD98A','#452D00']};
+const mk=(b,by)=>({name:b.name.trim()||'Your badge',by,sd:SHAPE[b.shape],yd:SYM[b.sym],bg:COL[b.color][0],ink:COL[b.color][1]});
+const CREW={[RP]:{name:'Pantry Crew',shape:'Circle',sym:'House',color:'Rust'},[CC]:{name:'Trail Keeper',shape:'Hexagon',sym:'Leaf',color:'Green'},[SP]:{name:'Pack Member',shape:'Shield',sym:'Heart',color:'Gold'},[OP]:{name:'Page Turner',shape:'Shield',sym:'Star',color:'Teal'}};
+const BN=['Dependable','Team leader','Great with people','Above and beyond'];
+const pill=(on)=>({minHeight:'44px',padding:'0 18px',borderRadius:'22px',border:'1px solid '+(on?'#16241C':'#BFCBC0'),background:on?'#16241C':'#fff',color:on?'#fff':'#16241C',fontWeight:600});
+const tag=(ok)=>({alignSelf:'flex-start',whiteSpace:'nowrap',padding:'4px 11px',borderRadius:'14px',fontWeight:600,background:ok?'#D8EFDE':'#FFE7B3',color:ok?'#07502A':'#5C3D00'});
+const badge=(bg)=>({width:'34px',height:'34px',borderRadius:'9px',background:bg,color:'#fff',display:'inline-flex',alignItems:'center',justifyContent:'center',fontWeight:700,fontSize:'14px',flex:'none'});
+const tone=(k)=>({...tag(1),...({Done:{},'On track':{background:'#D5DEFF',color:'#1D2B69'},Behind:{background:'#FFE7B3',color:'#5C3D00'}}[k]||{background:'#E4EAE2',color:'#16241C'})});
+const TC={shift:['#0B6B3A','#fff'],project:['#FFD98A','#452D00'],club:['#D5DEFF','#1D2B69']};
+const tile=(t)=>({width:'78px',minHeight:'88px',borderRadius:'12px',background:TC[t][0],color:TC[t][1],display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:'4px',flex:'none',alignSelf:'flex-start'});
+class Component extends DCLogic {
+constructor(p){super(p);this.state={aq:AQ,ck:{},rps:RPT,rdone:[],off:[],live:[],regSt:'wait',regWhy:'',cok:[],natt:true,af:'All',lg:[['Dec 24','Approved Kids Code Workshop','Nonprofit, all 5 checks done'],['Dec 22','Closed a report about Saturday Scratch club','No rule was broken'],['Dec 19','Approved Lincoln High Key Club','Club, all 3 checks done']],rules:{from:'2026-09-01',where:'Anywhere',miles:'10',no:[],cap:'',exc:true,approve:true},exq:[{id:'e1',who:'Omar Haddad',title:'Beach cleanup',org:CC,d:'Aug 22',hrs:3,why:'Before Sep 1',note:'I signed up for NHS that week, so I hoped it could count.'}],joinq:[{n:'Nora Blake',d:'Dec 26',email:1},{n:'Sam Ortiz',d:'Dec 27',email:0}],added:[],notes:{},recInt:false,recSp:true,nb:{name:'Code Buddy',shape:'Hexagon',sym:'Bolt',color:'Navy'},fm:null,made:[],req:{int:10,out:15,due:'2027-05-07',email:true,domain:'lincolnhigh.edu',two:true,officers:true},mf:'All',who:'',per:'year',kind:'both',mlog:{},closed:[],reg:false,bl:3,
+cq:[{id:'q1',who:'Theo Ross',title:'Library shelving',d:'Dec 17',hrs:1.5,note:'Reshelved the science section with Ms. Okafor.'},{id:'q2',who:'Grace Lin',title:'Canned food labels',d:'Dec 18',hrs:1,note:'Made labels for the hallway bins.',photo:1}],
+creq:{c1:['Grace Lin','Omar Haddad'],c2:['Theo Ross']},cros:{c1:['Aisha Karim'],c2:['Priya Nair','Elena Cruz']},att:true,
+nh:[{id:'n1',who:'Leo',opp:'Robot build day',d:'Dec 20',hrs:3},{id:'n2',who:'Maya',opp:'Robot build day',d:'Dec 20',hrs:3,note:'Stayed at the wiring table the whole time.',photo:1},{id:'n3',who:'Sana',opp:'Robot build day',d:'Dec 20',hrs:3},{id:'n4',who:'Kofi',opp:'Robot build day',d:'Dec 20',hrs:2,note:'I had to leave an hour early.'},{id:'n5',who:'Ines',opp:'Saturday Scratch club',d:'Dec 19',hrs:2}],nok:[],
+na:[{id:'a1',who:'Tess',text:'Writing, Photography. 31 approved hours, Bronze tier',quote:'I make the slides for our science club and would love to do it for younger kids.'},{id:'a2',who:'Ravi',text:'Writing, Spreadsheets. 58 approved hours, Silver tier',quote:'I tutored fourth graders last year, so I know where they get stuck.'}],nros:{k1:['Leo','Sana','Ines','Kofi'],k2:[]},
+staff:[['Jordan Lee','Manager'],['Renee Holt','Director']],about:'Free coding classes for kids aged 7 to 12, taught by volunteers at the Mill Street Library.',
+nthreads:[{id:'m1',org:'Ines',about:'Saturday Scratch club',people:'Ines and you',msgs:[{w:'Ines',x:'Do I need to know Scratch already, or can I learn it there?'}]},{id:'m2',org:'Tess',about:'Curriculum slides',people:'Tess and you',msgs:[{w:'Tess',x:'I can share a sample deck if that helps you decide.'},{w:'You',x:'Yes please, that would be great.'}]}],
+role:'volunteer',view:'discover',menu:false,admTab:0,q:'',dist:'99',skill:'',type:'all',sel:'s1',apply:'',actTab:'shifts',projTab:'chat',shifts:['s1'],applied:[],coat:true,mine:['Photography','Spanish','Spreadsheets','Tutoring'],hours:HRS,pubOn:false,lbOut:false,nick:'Jordan',area:'area',dlg:null,jstep:0,jcode:'',jemail:'',jerr:'',log:null,toast:'',undo:null,draft:'',th:'t1',
+files:[{n:'Homepage sketch.pdf',by:'You, Dec 8'},{n:'Open Page logo.png',by:'Dana Whitfield, Dec 4'},{n:'Current site text.docx',by:'Dana Whitfield, Dec 4'}],
+threads:[{id:'t1',org:OP,about:'Website refresh',people:'Dana Whitfield (director) and you',msgs:[{w:'Dana Whitfield',x:'The homepage sketch looks great. Could the tutor sign-up button sit higher on the page?'},{w:'You',x:'Yes, I can move it above the photo. I\'ll send a new version this week.'}]},{id:'s1',org:RP,about:'Saturday pantry sort',people:'Marcus Reed (shift lead) and you',msgs:[{w:'You',x:'Is there somewhere to lock up a bike?'},{w:'Marcus Reed',x:'Yes, there\'s a rack by the side door on Mill Street.'}]}]};}
+go(view,x){this.setState({view,menu:false,toast:'',undo:null,draft:'',...x});if(typeof window!=='undefined')window.scrollTo(0,0);}
+say(toast,x){this.setState({toast,undo:null,...x});}
+ask(o){const s=this.state;if(!s.threads.find(t=>t.id===o.id)){this.setState({threads:[{id:o.id,org:o.org,about:o.title,people:/, /.test(o.contact)?o.contact.replace(', ',' (')+') and you':o.contact+' and you',msgs:[]},...s.threads]});}this.go('messages',{th:o.id});}
+why(g,h,ids){const s=this.state,R=s.rules;if(g!=='nhs'||h.int||h.exok)return '';const [cause,mi]=OI[h.org]||['',0],iso=h.iso||(h.d&&isoOf(h.d));
+if(R.from&&iso&&iso<R.from)return 'Before '+sayDay(R.from);
+if(s.req.due&&iso&&iso>s.req.due)return 'After the '+sayDay(s.req.due)+' deadline';
+if(R.where!=='Anywhere'&&h.remote)return "Remote work doesn't count";
+if(R.where==='Near school'&&+R.miles>0&&mi>+R.miles)return 'More than '+R.miles+' miles from school';
+if(R.no.includes(cause))return cause+" work doesn't count";
+if(this.room(g,h,ids)<=0)return 'Already at the '+R.cap+'-hour limit for one nonprofit';
+return '';}
+room(g,h,ids){const s=this.state,c=+s.rules.cap,L=ids||[],k=L.indexOf(h.id);if(g!=='nhs'||h.int||h.exok||!(c>0))return Infinity;
+return c-s.hours.filter(x=>x.ok&&!x.int&&x.org===h.org&&x.id!==h.id&&(x.to.includes(g)||(L.includes(x.id)&&(k<0||L.indexOf(x.id)<k)))).reduce((a,x)=>a+(x.to.includes(g)?this.got(x,g):x.hrs),0);}
+count(g,h,ids){return Math.max(0,Math.min(h.hrs||0,this.room(g,h,ids)));}
+got(h,g){return h.cnt&&h.cnt[g]!=null?h.cnt[g]:h.hrs;}
+sent(h,g,ids){return {...h,to:[...h.to,g],cnt:{...h.cnt,[g]:this.count(g,h,ids)}};}
+log1(a,b){return [['Dec 28',a,b],...this.state.lg];}
+ruleLines(){const R=this.state.rules,o=[];if(R.from)o.push('Done on or after '+sayDay(R.from)+'.');if(R.where==='In person')o.push('In person, not remote.');if(R.where==='Near school')o.push('In person, within '+(R.miles||'any')+' miles of school.');if(R.no.length)o.push('Not for: '+R.no.join(', ').toLowerCase()+'.');if(+R.cap>0)o.push('Up to '+R.cap+' hours from one nonprofit.');return o.length?o:['Any hours a nonprofit approved.'];}
+all(){return [...OPPS,...KC,...this.state.made];}
+form(kind,v,extra){this.setState({fm:{kind,v:v||{},err:'',...extra},menu:false,toast:'',undo:null});}
+fail(err){this.setState(st=>({fm:{...st.fm,err}}));}
+buildForm(){const s=this.state,m=s.fm;if(!m)return null;const v=m.v,k=m.kind;
+const put=(id,x)=>this.setState(st=>({fm:{...st.fm,err:'',v:{...st.fm.v,[id]:x}}}));
+const T=(id,label,type,o)=>({id:'f-'+id,label,isText:true,type:type||'text',value:v[id]||'',set:(e)=>put(id,e.target.value),...o});
+const A=(id,label,o)=>({id:'f-'+id,label,isArea:true,value:v[id]||'',set:(e)=>put(id,e.target.value),...o});
+const P=(id,label,opts,o)=>({id:'f-'+id,label,isPick:true,opts:opts.map(x=>({label:x,on:v[id]===x,style:pill(v[id]===x),go:()=>put(id,x)})),...o});
+const I=(label,value)=>({label,value,isInfo:true});
+const out=(head,sub,fields,cta,save,close)=>({head,sub,fields,cta,err:m.err,close:close||'Cancel',save:(e)=>{e.preventDefault();save();}});
+const no=(x)=>!String(v[x]||'').trim();
+if(k==='opp'){const club=m.club,proj=v.type==='Project';const f=[];
+if(!club)f.push(P('type','What are you posting?',['Shift','Project'],{hint:proj?'Ongoing work. You pick who joins from applications.':'A set time with limited spots. People are confirmed as soon as they sign up.'}));
+f.push(T('title','Title'),A('about','What will people do?'));
+if(proj)f.push(T('weeks','How many weeks?','number'),T('time','Time each week','text',{ph:'About 2 hours'}));else f.push(T('date','Date','date'),T('from','Starts','time'),T('to','Ends','time'));
+f.push(T('place','Where?','text',{ph:proj?'Remote':''}),T('spots',proj?'How many people will you pick?':'Spots','number'));
+f.push({label:'Skills that help (optional)',isPick:true,opts:SK.map(x=>{const on=(v.skills||[]).includes(x);return {label:x,on,style:pill(on),go:()=>put('skills',on?v.skills.filter(y=>y!==x):[...(v.skills||[]),x])};})});
+if(!club)f.push(P('age','Youngest age',['Any age','14 and up','16 and up','18 and up']));
+return out(club?'Post an NHS opportunity':'Post an opportunity',club?'Only NHS members see it, and the hours count as internal.':'Volunteers near you see it in Discover right away.',f,'Post it',()=>{
+if(no('title'))return this.fail('Add a title.');if(no('about'))return this.fail('Say what people will do.');
+if(proj?!(v.weeks>0):(no('date')||no('from')||no('to')))return this.fail(proj?'Add how many weeks it lasts.':'Add the date, start and end times.');
+if(no('place'))return this.fail('Add where it happens.');if(!(v.spots>0))return this.fail('Add how many people you need.');
+const min=(x)=>{const q=x.split(':').map(Number);return q[0]*60+q[1];},tf=(x)=>{const q=x.split(':').map(Number);return (q[0]%12||12)+':'+String(q[1]).padStart(2,'0')+(q[0]<12?' AM':' PM');};
+if(!proj&&min(v.to)<=min(v.from))return this.fail('The end time needs to be after the start time.');
+let t=['About',String(v.weeks),'weeks'],when=(v.time||'Flexible hours')+(v.time?' a week':''),hrs=0;
+if(!proj){const q=v.date.split('-').map(Number),D=new Date(q[0],q[1]-1,q[2]),L=(o)=>D.toLocaleDateString('en-US',o);t=[L({weekday:'short'}),String(q[2]),L({month:'short'})];when=t[0]+', '+t[2]+' '+t[1]+', '+tf(v.from)+' to '+tf(v.to);hrs=Math.round((min(v.to)-min(v.from))/30)/2;}
+const o={id:'x'+(s.made.length+1),type:club?'club':proj?'project':'shift',title:v.title.trim(),org:club?NHS:KCW,mi:/^remote$/i.test(v.place.trim())?0:club?0.4:1.9,t,iso:v.date,when,place:/^remote$/i.test(v.place.trim())?'Remote':v.place.trim(),hrs,note:club?'NHS members only':proj?'Picks '+v.spots+(v.spots==1?' person':' people'):v.spots+(v.spots==1?' spot left':' spots left'),skills:v.skills||[],age:club?'NHS members':v.age||'Any age',bring:'Nothing',contact:club?'Priya N., NHS officer':'Kids Code staff',about:v.about.trim()};
+this.say('Posted. '+(club?'NHS members':'Volunteers')+' can see it in Discover.',{fm:null,made:[...s.made,o]});});}
+if(k==='exc')return out('Ask NHS to count this',m.title+', '+m.hrs+' hours. '+m.why+'.',[A('note','Why should it count?',{hint:'Your adviser decides.'})],'Send request',()=>{if(no('note'))return this.fail('Add a reason.');this.say('Request sent to NHS.',{fm:null,hours:s.hours.map(h=>h.id===m.id?{...h,ex:v.note.trim(),exWhy:m.why}:h)});});
+if(k==='report')return out('Report this chat','Scout can only read a chat after someone in it reports it. '+m.org+" won't be told who reported it.",[P('why',"What's wrong?",['Asked for personal details','Asked to move the chat off Scout','Made me uncomfortable','Spam or selling something','Something else']),A('note','Anything to add? (optional)')],'Send report',()=>{if(!v.why)return this.fail("Pick what's wrong.");const TK=s.role==='volunteer'?'threads':'nthreads',th=s[TK].find(x=>x.id===m.id),me=s.role==='volunteer'?ME:KCW;
+this.say('Report sent. A person at Scout will read this chat.',{fm:null,[TK]:s[TK].map(x=>x.id===m.id?{...x,reported:true}:x),rps:[{id:'r'+(s.rps.length+s.rdone.length+5),d:'Dec 28',by:me,under:s.role==='volunteer'?1:0,vs:th.org,kind:s.role==='volunteer'?'np':'vol',reason:v.why,note:(v.note||'').trim(),about:th.about,msgs:th.msgs.map(q=>[q.w==='You'?me:q.w,q.x])},...s.rps]});});
+if(k==='fix')return out('Fix and resend',m.title+' with '+m.org+', '+m.d+'. They said: "'+m.rej+'"',[T('hrs','Hours','number'),A('note','Notes (optional)')],'Send again',()=>{const n=parseFloat(v.hrs);if(!(n>0&&n<=24))return this.fail('Enter hours between 0.5 and 24.');this.say(n+(n===1?' hour':' hours')+' sent for approval again.',{fm:null,hours:s.hours.map(h=>h.id===m.id?{...h,hrs:n,rej:'',note:(v.note||'').trim()||h.note}:h)});});
+if(k==='decline')return out('Decline '+m.name,"They get your reason by email and can apply again.",[A('why','Reason')],'Decline',()=>{if(no('why'))return this.fail('Add a reason, so they know what to fix.');this.say(m.name+' was declined.',{fm:null,aq:s.aq.filter(x=>x.id!==m.id),lg:this.log1('Declined '+m.name,v.why.trim()),...(m.id==='rr'?{regSt:'no',regWhy:v.why.trim()}:{})});});
+if(k==='askap')return out('Ask '+m.name+' a question','It goes to the email they confirmed. Their sign-up stays in your list.',[A('q','Your question')],'Send',()=>{if(no('q'))return this.fail('Write your question.');this.say('Question sent to '+m.name+'.',{fm:null,lg:this.log1('Asked '+m.name+' a question',v.q.trim())});});
+if(k==='act')return out(m.head,m.sub,[A('why','What did you decide, and why?',{hint:'Only you see this. It goes in your activity list.'})],m.cta,()=>{if(no('why'))return this.fail('Add a short note for your records.');this.say(m.done,{fm:null,who:'',rps:s.rps.filter(x=>x.id!==m.id),off:m.off?[...s.off.filter(x=>x!==m.off),m.off]:s.off,lg:this.log1(m.done.replace(/\.$/,''),v.why.trim())});});
+if(k==='badge')return out('Give '+m.who+' a special badge','It shows on their public page if they turn it on. You have '+s.bl+' left this month.',[P('b','Badge',BN),A('note','Why they earned it',{hint:'Leave out names and personal details, since others may see this.'})],'Give badge',()=>{if(!v.b)return this.fail('Pick a badge.');if(no('note'))return this.fail('Add a short note.');this.say(m.who+' got the '+v.b+' badge.',{fm:null,bl:s.bl-1,nok:s.nok.map(h=>h.id===m.id?{...h,badge:v.b}:h)});});
+if(k==='edit')return out('Edit hours for '+m.who,m.title+', '+m.d+'.',[T('hrs','Hours','number'),A('why','Reason',{hint:m.who+' sees this.'})],'Save and approve',()=>{const n=parseFloat(v.hrs);if(!(n>0&&n<=24))return this.fail('Enter hours between 0.5 and 24.');if(no('why'))return this.fail('Add a reason, so they know what changed.');const h=s.nh.find(x=>x.id===m.id);this.say(n+' hours approved for '+m.who+'.',{fm:null,nh:s.nh.filter(x=>x.id!==m.id),nok:[{...h,hrs:n},...s.nok]});});
+if(k==='reject')return out('Reject hours for '+m.who,m.title+', '+m.d+', '+m.hrs+' hours.',[A('why','Reason',{hint:m.who+' sees this and can send the hours again.'})],'Reject hours',()=>{if(no('why'))return this.fail('Add a reason.');if(m.mine){this.say('Hours sent back to '+m.who+'.',{fm:null,hours:s.hours.map(h=>h.id===m.id?{...h,rej:v.why.trim()}:h)});return;}const key=m.club?'cq':'nh';this.say('Hours sent back to '+m.who+'.',{fm:null,[key]:s[key].filter(x=>x.id!==m.id)});});
+if(k==='staff')return out('Invite staff','They can post opportunities and approve hours, but not their own.',[T('email','Work email','email')],'Send invite',()=>{if(!/.+@.+\..+/.test(v.email||''))return this.fail('Enter a full email.');this.say('Invite sent.',{fm:null,staff:[...s.staff,[v.email.trim(),'Invited']]});});
+if(k==='ein')return out('Register a nonprofit','Start with your EIN, the 9-digit tax number the IRS gave your organization.',[T('ein','EIN','text',{ph:'12-3456789',hint:'In this mockup, any 9 digits work.'})],'Look it up',()=>{if(String(v.ein||'').replace(/\D/g,'').length!==9)return this.fail('An EIN has 9 digits.');this.form('ein2',v);});
+if(k==='ein2')return out('Is this your organization?','This is what public IRS records show.',[I('Name','Riverside Reading Room'),I('EIN',v.ein),I('Address','22 Harbor Lane, Riverside'),I('Status','501(c)(3) public charity')],'Yes, this is us',()=>this.form('ein3',v),'Not us');
+if(k==='ein3')return out('Tell us who you are','EINs are public, so a person at Scout checks every sign-up before it goes live.',[T('role','Your role there','text',{ph:'Program director'}),T('email','Organization email','email',{hint:'We send a confirmation link here.'}),T('site','Website or social page','text'),A('about','What does your organization do?')],'Send for review',()=>{if(no('role'))return this.fail('Add your role.');if(!/.+@.+\..+/.test(v.email||''))return this.fail('Enter your organization email.');this.setState({fm:null,reg:true,regSt:'wait',role:'review',admTab:0,view:'discover',aq:[{id:'rr',kind:'np',name:'Riverside Reading Room',d:'Dec 28',by:v.role.trim(),f:[['IRS record','Found. 501(c)(3) public charity, 22 Harbor Lane'],['Email',v.email.trim()+', confirmed'],['Website',(v.site||'').trim()||'None given'],['What they do',(v.about||'').trim()||'Left blank']]},...s.aq.filter(x=>x.id!=='rr')]});});
+if(k==='club')return out('Start a club or company','Members join with a code and track their hours toward your goal.',[P('type','What kind of group?',['School club','Company']),T('name','Group name'),T('email','Your school or work email','email',{hint:'We send a confirmation link here.'}),{id:'f-ad',label:v.type==='Company'?'I run volunteering at this company':'I am an adult adviser at this school',isCheck:true,value:!!v.ad,set:()=>put('ad',!v.ad)},T('out','Outside hours each member needs','number'),T('int','Internal hours each member needs (optional)','number'),T('due','Deadline','date'),{id:'f-em',label:'Members must confirm a school or work email',isCheck:true,value:!!v.em,set:()=>put('em',!v.em)}],'Send for review',()=>{if(!v.type)return this.fail('Pick a kind of group.');if(no('name'))return this.fail('Add a group name.');if(!/.+@.+\..+/.test(v.email||''))return this.fail('Enter your school or work email.');if(!v.ad)return this.fail(v.type==='Company'?'Only someone who runs volunteering there can open a group.':'Only an adult adviser can open a club.');this.setState({aq:[{id:'g'+s.aq.length+v.name.trim(),kind:'club',name:v.name.trim(),d:'Dec 28',by:'The person who signed up',f:[['Kind',v.type],['Email',v.email.trim()+', confirmed'],['Goal',(v.out||0)+' outside and '+(v.int||0)+' internal hours']]},...s.aq]});this.form('club2',v);});
+if(k==='club2')return out(v.name.trim()+' is in review','A person at Scout checks every new group.',[I('What happens next','You get an email with your invite code once it is approved.')],'Done',()=>this.setState({fm:null}),'Close');
+return null;}
+page(){const s=this.state,R=s.role==='adviser'?'club':s.role,adv=s.role==='adviser',tb=s.admTab,go=(i,x)=>()=>{this.setState({admTab:i,who:'',toast:'',undo:null,...x});window.scrollTo(0,0);};
+const B=(label,g,cls,aria)=>({label,go:g,cls:cls||'o',aria:aria||label}),row=(name,text,acts,o)=>({name,text,acts:acts||[],has:!!(acts&&acts.length),...o}),sec=(h,sub,rows,o)=>({h,sub,rows:rows||[],btns:[],...o});
+const undoTo=(msg,next,prev)=>{this.say(msg,next);this.setState({undo:()=>this.setState({...prev,toast:'',undo:null})});};
+const base={btns:[],main:[],side:null,tiles:null,filters:null,tbl:null};
+if(R==='review'){const ok=s.regSt==='ok',bad=s.regSt==='no';return {...base,h1:'Riverside Reading Room '+(ok?'is approved':bad?"wasn't approved":'is in review'),lead:ok?'You can post opportunities now.':bad?'Scout said: "'+s.regWhy+'" You can fix this and apply again.':"You can't post yet. We'll email you when a person at Scout has checked your sign-up.",btns:bad?[B('Apply again',()=>this.form('ein'),'b')]:[],main:[sec('Verification','',[row('EIN matched public records','Name and address confirmed by you',[],{tag:'Done',tagStyle:tone('Done')}),row('Organization email confirmed','From the link we sent',[],{tag:'Done',tagStyle:tone('Done')}),row('Checked by a person at Scout','We look at your website, role and email',[],{tag:ok?'Done':bad?'Declined':'Waiting',tagStyle:tone(ok?'Done':'Behind')})])]};}
+if(R==='scout'){const N=s.aq.filter(x=>x.kind==='np'),C=s.aq.filter(x=>x.kind==='club'),RQ=[...s.rps].sort((a,b)=>(b.under||0)-(a.under||0)),plu=(n,a,b)=>n+' '+(n===1?a:b);
+const pause=(n)=>this.form('act',{},{id:'',head:'Pause '+n,sub:"They can't post, sign up or message until you turn them back on.",cta:'Pause account',done:'Paused '+n+'.',off:n});
+const back=(n)=>this.say(n+' is active again.',{off:s.off.filter(x=>x!==n),lg:this.log1('Turned '+n+' back on','')});
+const card=(x)=>{const L=x.kind==='np'?CKN:CKC,K=s.ck[x.id]||[],full=K.length===L.length;return sec(x.name,'Signed up '+x.d+' by '+x.by+'.',x.f.map(([k,v])=>row(k,v,[],k==='IRS record'?{tag:x.warn||'Matched',tagStyle:tone(x.warn?'Behind':'Done')}:{})),{btns:[B('Ask a question',()=>this.form('askap',{},{id:x.id,name:x.name}),'o','Ask '+x.name+' a question'),B('Decline',()=>this.form('decline',{},{id:x.id,name:x.name}),'o','Decline '+x.name),B('Approve',()=>full?this.say(x.name+' is approved'+(x.kind==='np'?' and can post now.':'. Its adviser gets the invite code.'),{aq:s.aq.filter(y=>y.id!==x.id),live:[...s.live,{n:x.name,k:x.kind==='np'?'Nonprofit':'Club',x:''}],lg:this.log1('Approved '+x.name,(x.kind==='np'?'Nonprofit':'Club')+', all '+L.length+' checks done'),...(x.id==='rr'?{regSt:'ok'}:{})}):this.say('Finish the checklist first. '+plu(L.length-K.length,'check is','checks are')+' left.'),'b','Approve '+x.name)],
+fields:L.map((label,i)=>({id:'ck-'+x.id.replace(/\W/g,'')+i,label,isCheck:true,value:K.includes(i),set:()=>this.setState({ck:{...s.ck,[x.id]:K.includes(i)?K.filter(y=>y!==i):[...K,i]}})}))});};
+if(tb===0)return {...base,h1:'Running Scout',lead:s.aq.length+RQ.length?'Reports from people under 18 come first, then other reports and new sign-ups.':'Nothing is waiting for you.',
+tiles:[['Reported chats',RQ.length,3],['New nonprofits',N.length,1],['New clubs',C.length,2]].map(([label,n,i])=>({n,label,tagStyle:tone(n?(i===3?'Behind':'On track'):'Done'),go:go(i)})),
+main:[sec('Needs you','',[...RQ.map(x=>row(x.reason,x.by+' reported a chat with '+x.vs+', '+x.d+(x.under?'. '+x.by+' is under 18':''),[B('Review',go(3,{who:x.id}),'b','Review the report from '+x.by)])),...s.aq.map(x=>row(x.name,(x.kind==='np'?'New nonprofit':'New club')+', '+x.d,[B('Check',go(x.kind==='np'?1:2),'o','Check '+x.name)],x.warn?{tag:x.warn,tagStyle:tone('Behind')}:{}))],{empty:s.aq.length+RQ.length?'':"You're all caught up."})],
+side:[sec('Scout in December','',[['Volunteers','64'],['Hours approved','212'],['Shifts and projects open','14'],['Hours waiting over a week','3']].map(([a,b])=>row(a,'',[],{tag:b,tagStyle:tone('')}))),sec('Latest activity','',s.lg.slice(0,3).map(([d,a])=>row(a,d)),{btns:[B('See all',go(5))]})]};
+if(tb===1||tb===2){const L=tb===1?N:C;return {...base,h1:tb===1?'New nonprofits':'New clubs',lead:tb===1?'Nobody here can post until you approve them. An EIN is public, so a match alone is not proof.':'Only an adult with a school or work email can open a group. It gets its invite code when you approve it.',main:L.length?L.map(card):[sec('All caught up',tb===1?'No nonprofits are waiting.':'No clubs are waiting.')]};}
+if(tb===3){const x=RQ.find(y=>y.id===s.who);if(x){const who=x.kind==='np'?(x.vs.includes(', ')?x.vs.split(', ')[1]:x.vs):({Dev:'Dev Shah'}[x.vs]||x.vs);const act=(head,sub,cta,done,off)=>()=>this.form('act',{},{id:x.id,head,sub,cta,done,off});
+return {...base,h1:x.reason,lead:x.by+' reported this chat on '+x.d+'. It was about '+x.about+'.',btns:[B('Back to reports',go(3))],main:[sec('The chat','You can read it because someone in it reported it.',x.msgs.map(([a,b])=>row(a,b)),{empty:x.msgs.length?'':'Nobody has written anything yet.'}),sec('What do you want to do?','The person who reported gets a message either way.',[row('No rule was broken','Closes the report. Nothing changes for '+x.vs+'.',[B('Close report',act('Close this report','Nothing changes for '+x.vs+'.','Close report','Closed a report about '+x.about+'.'))]),row('A small problem','Sends '+x.vs+' a warning with the rule they broke.',[B('Send warning',act('Warn '+x.vs,'They see which rule they broke, not who reported it.','Send warning','Warned '+x.vs+'.'))]),row('A serious problem',"Pauses "+who+" right away. They can't post, sign up or message.",[B('Pause account',act('Pause '+who,"They can't post, sign up or message until you turn them back on.",'Pause account','Paused '+who+'.',who),'b')])])],
+side:[sec('About this report','',[row('Reported by',x.by,[],x.under?{tag:'Under 18',tagStyle:tone('On track')}:{}),row('About',x.vs),...(x.note?[row('Their note','',[],{quote:x.note})]:[])]),sec('If someone may be in danger','Pause the account, then call 911. If you think a child is being abused, also report it to Texas child protective services. Don\'t handle it only inside Scout.')]};}
+return {...base,h1:'Reported chats',lead:'You can only read a chat after someone in it reports it.',main:[sec('Waiting for you','',RQ.map(y=>row(y.reason,y.by+' about '+y.vs+', '+y.d,[B('Review',go(3,{who:y.id}),'b','Review the report from '+y.by)],y.under?{tag:'From someone under 18',tagStyle:tone('On track')}:{})),{empty:RQ.length?'':'No open reports.'})]};}
+if(tb===4){const all=[...s.live,...PPL],list=all.filter(x=>s.af==='All'||(s.af==='Paused'?s.off.includes(x.n):x.k+'s'===s.af));return {...base,h1:'Accounts',lead:'Pause an account to stop it from posting, signing up and messaging. Nothing gets deleted.',filters:[{label:'Show',opts:['All','Nonprofits','Clubs','Volunteers','Paused'].map(x=>({label:x,on:s.af===x,style:pill(s.af===x),go:()=>this.setState({af:x})}))}],
+tbl:{cols:['Name','Type','Status',''],empty:list.length?'':'Nobody here.',rows:list.map(x=>{const off=s.off.includes(x.n);return {cells:[{txt:x.n,style:{fontWeight:600}},{txt:x.k+(x.x?', '+x.x.toLowerCase():'')},{txt:off?'Paused':'Active',style:tone(off?'Behind':'Done')},{go:()=>off?back(x.n):pause(x.n),label:off?'Turn back on':'Pause',aria:(off?'Turn back on ':'Pause ')+x.n}]};})}};}
+return {...base,h1:'Activity',lead:'Everything you do as admin is saved here. It can be read but not changed.',main:[sec('What you did','',s.lg.map(([d,a,b])=>row(a,b,[],{tag:d,tagStyle:tone('')})))]};}
+if(R==='club'){const T0=s.rules.from||'2026-09-01',yr=s.req.due?Math.max(0,Math.min(1,(Date.parse('2026-12-28')-Date.parse(T0))/Math.max(1,Date.parse(s.req.due)-Date.parse(T0)))):0;const need=s.req,NI=+need.int||0,NO=+need.out||0;
+const R0=s.rules,mem=[...MEM,...s.added.map(x=>({...x,log:[]}))].map(m=>{const log=m.n===ME?s.hours.filter(h=>h.ok&&h.to.includes('nhs')).map(h=>({...h,hrs:this.got(h,'nhs')})):[...(s.mlog[m.n]||[]),...m.log],i=log.filter(h=>h.int).reduce((a,h)=>a+h.hrs,0),o=log.filter(h=>!h.int).reduce((a,h)=>a+h.hrs,0),pc=((NI?Math.min(1,i/NI):1)+(NO?Math.min(1,o/NO):1))/2;return {...m,log,i,o,st:pc>=1?'Done':pc>=yr?'On track':'Behind'};});
+const add=(n,h)=>({...s.mlog,[n]:[h,...(s.mlog[n]||[])]});
+const mineQ=s.hours.filter(h=>h.int&&!h.ok&&!h.rej),mayOk=adv||need.officers,setH=(id,x)=>s.hours.map(h=>h.id===id?{...h,...x}:h);
+const lock={tag:'Yours',tagStyle:tone('')};
+const qRows=[...s.cq.map(q=>row(q.who+', '+q.hrs+(q.hrs===1?' hour':' hours'),q.title+', '+q.d+(q.photo?', 1 photo':''),!mayOk?[]:[B('Approve',()=>undoTo(q.hrs+' internal hours approved for '+q.who+'.',{cq:s.cq.filter(x=>x.id!==q.id),mlog:add(q.who,{d:q.d,title:q.title,org:NHS,hrs:q.hrs,int:1})},{cq:s.cq,mlog:s.mlog}),'b','Approve '+q.who),B('Reject',()=>this.form('reject',{},{club:true,id:q.id,who:q.who,title:q.title,d:q.d,hrs:q.hrs}),'o','Reject '+q.who)],{quote:q.note})),...mineQ.map(h=>adv?row(ME+', '+h.hrs+(h.hrs===1?' hour':' hours'),h.title+', '+h.d+(h.photo?', 1 photo':''),[B('Approve',()=>undoTo(h.hrs+' internal hours approved for '+ME+'.',{hours:setH(h.id,{ok:1})},{hours:s.hours}),'b','Approve '+ME),B('Reject',()=>this.form('reject',{},{mine:1,id:h.id,who:ME,title:h.title,d:h.d,hrs:h.hrs}),'o','Reject '+ME)],h.note&&h.note!=='No notes'?{quote:h.note}:{}):row(ME+', '+h.hrs+(h.hrs===1?' hour':' hours'),h.title+", "+h.d+". You can't approve your own. Ms. Alvarez or Priya will.",[],lock))];
+const exRows=[...s.exq.map(q=>row(q.who+', '+q.hrs+' hours',q.title+' with '+q.org+', '+q.d+'. '+q.why+'.',[B('Allow',()=>undoTo(q.hrs+' outside hours now count for '+q.who+'.',{exq:s.exq.filter(x=>x.id!==q.id),mlog:add(q.who,{d:q.d,title:q.title,org:q.org,hrs:q.hrs})},{exq:s.exq,mlog:s.mlog}),'b','Allow '+q.who),B("Don't allow",()=>undoTo(q.who+' was told no.',{exq:s.exq.filter(x=>x.id!==q.id)},{exq:s.exq}),'o',"Don't allow "+q.who)],{quote:q.note})),...s.hours.filter(h=>h.ex).map(h=>row(ME+', '+h.hrs+' hours',h.title+' with '+h.org+', '+h.d+'. '+h.exWhy+'.',[B('Allow',()=>undoTo(ME+' can now send these '+h.hrs+' hours.',{hours:setH(h.id,{ex:'',exok:1})},{hours:s.hours}),'b','Allow '+ME),B("Don't allow",()=>undoTo(ME+' was told no.',{hours:setH(h.id,{ex:'',exno:1})},{hours:s.hours}),'o',"Don't allow "+ME)],{quote:h.ex}))];
+const joinRows=s.joinq.map(q=>row(q.n,'Used the code on '+q.d+'. School email '+(q.email?'confirmed.':'not confirmed yet.'),[...(q.email||!need.email?[B('Accept',()=>undoTo(q.n+' is now a member.',{joinq:s.joinq.filter(x=>x.n!==q.n),added:[...s.added,{n:q.n,email:q.email}]},{joinq:s.joinq,added:s.added}),'b','Accept '+q.n)]:[]),B('Decline',()=>undoTo(q.n+' was declined.',{joinq:s.joinq.filter(x=>x.n!==q.n)},{joinq:s.joinq}),'o','Decline '+q.n)],q.email||!need.email?{}:{tag:'Needs email',tagStyle:tone('Behind')}));
+const clubO=this.all().filter(o=>o.type==='club');
+const reqs=(o)=>[...(s.creq[o.id]||[]).map(n=>row(n,'Asked for a spot',[B('Approve',()=>undoTo(n+' is in for '+o.title+'.',{creq:{...s.creq,[o.id]:s.creq[o.id].filter(x=>x!==n)},cros:{...s.cros,[o.id]:[...(s.cros[o.id]||[]),n]}},{creq:s.creq,cros:s.cros}),'b','Approve '+n),B('Decline',()=>undoTo(n+' was declined.',{creq:{...s.creq,[o.id]:s.creq[o.id].filter(x=>x!==n)}},{creq:s.creq}),'o','Decline '+n)])),...(s.shifts.includes(o.id)&&!s.cok.includes(o.id)?[row(ME,'Asked for a spot',[B('Approve',()=>undoTo(ME+' is in for '+o.title+'.',{cok:[...s.cok,o.id]},{cok:s.cok}),'b','Approve '+ME),B('Decline',()=>undoTo(ME+' was declined.',{shifts:s.shifts.filter(x=>x!==o.id)},{shifts:s.shifts}),'o','Decline '+ME)])]:[])];
+const nReq=clubO.reduce((a,o)=>a+reqs(o).length,0);
+if(tb===0){const c=(k)=>mem.filter(m=>m.st===k);return {...base,h1:NHS,lead:NI+' internal and '+NO+' outside hours each, due '+this.dueText()+'.',
+tiles:['Done','On track','Behind'].map(k=>({n:c(k).length,label:k,tagStyle:tone(k),go:go(1,{mf:k})})),
+main:[sec('Internal hours to approve',mayOk?'':'Ms. Alvarez approves these right now.',qRows,{empty:qRows.length?'':'All caught up.'}),...(adv&&joinRows.length?[sec('Asking to join',"They can't send hours until you accept them.",joinRows)]:[]),...(adv&&exRows.length?[sec('Exception requests',"These hours don't fit your rules, and the member asked you to count them.",exRows)]:[])],
+side:[...(adv?[sec('Waiting on you','',[...(nReq?[row(nReq+(nReq===1?' sign-up request':' sign-up requests'),'For NHS opportunities',[B('Review',go(2))])]:[]),...(s.att?[row('Toy drive wrapping is over','Say who came to log their hours',[B('Take attendance',go(2))])]:[])],{empty:nReq||s.att?'':'Nothing right now.'}),...(s.hours.some(h=>h.id==='h2'&&!h.ok)?[sec('No answer from a nonprofit','Scout reminded them twice. Hours are never approved automatically.',[row(OP,'1.5 hours for '+ME+', sent Dec 8',[B('Email them',()=>this.say('In the real site, this opens an email to Open Page Literacy.'),'o','Email '+OP)])])]:[])]:[]),sec('Falling behind',Math.round(yr*100)+'% of the club year is over, and these members have done less than that.',c('Behind').map(m=>row(m.n,m.i+' internal, '+m.o+' outside',[B('See record',go(1,{who:m.n}),'o','See record for '+m.n)])),{empty:c('Behind').length?'':'Nobody is behind.'})]};}
+if(tb===1){const w=mem.find(m=>m.n===s.who);if(w)return {...base,h1:w.n,lead:w.i+' of '+NI+' internal hours and '+w.o+' of '+NO+' outside hours. '+w.st+'.',btns:[B('Back to members',go(1))],main:[sec('Hours sent to NHS','You only see hours this member sent, plus internal ones.',w.log.map(h=>row(h.title,h.org+', '+h.d,[],{tag:h.hrs+' h '+(h.int?'internal':'outside'),tagStyle:h.int?tone('On track'):tone('Done')})))]};
+const list=mem.filter(m=>s.mf==='All'||(s.mf==='Email not confirmed'?!m.email:m.st===s.mf));
+return {...base,h1:'Members',lead:'Share the code NHS27 to add people. '+(need.email?'They also confirm a school email.':'')+(R0.approve?(adv?' You accept':' Ms. Alvarez accepts')+' each person before they join.':''),btns:[B('Copy invite code',()=>this.say('Code NHS27 copied.'),'b')],filters:[{label:'Show',opts:['All','Done','On track','Behind','Email not confirmed'].map(x=>({label:x,on:s.mf===x,style:pill(s.mf===x),go:()=>this.setState({mf:x})}))}],
+tbl:{cols:['Name','Internal','Outside','Status','School email',''],empty:list.length?'':'Nobody matches this filter.',rows:list.map(m=>({cells:[{txt:m.n+(m.role?', officer':''),style:{fontWeight:600}},{txt:m.i+' of '+NI},{txt:m.o+' of '+NO},{txt:m.st,style:tone(m.st)},{txt:m.email?'Confirmed':'Not yet'},{go:go(1,{who:m.n}),label:'See record',aria:'See record for '+m.n}]}))},main:adv&&s.joinq.length?[sec('Asking to join',"They can't send hours until you accept them.",joinRows)]:[]};}
+if(tb===2)return {...base,h1:'NHS opportunities',lead:'Only members see these, and the hours count as internal.',btns:[B('Post an opportunity',()=>this.form('opp',{type:'Shift'},{club:true}),'b')],
+main:[...(s.att?[sec('Toy drive wrapping','Friday, Dec 18, 2 hours. It\'s over, so log hours for everyone who came.',[],{btns:[B('Take attendance',()=>this.setState({dlg:{att:1,ids:['Aisha Karim','Theo Ross','Omar Haddad']},toast:'',undo:null}),'b')]})]:[]),...clubO.map(o=>{const q=reqs(o),ro=[...(s.cros[o.id]||[]),...(s.shifts.includes(o.id)&&s.cok.includes(o.id)?[ME]:[])];return sec(o.title,o.when+', '+o.place,[...q,...ro.map(n=>row(n,'',[],{tag:'Confirmed',tagStyle:tone('Done')}))],{empty:q.length+ro.length?'':'No sign-ups yet.'});})]};
+if(tb===3){const dec=s.per==='dec',data=mem.map(m=>{const l=m.log.filter(h=>!dec||h.d.startsWith('Dec')),i=l.filter(h=>h.int).reduce((a,h)=>a+h.hrs,0),o=l.filter(h=>!h.int).reduce((a,h)=>a+h.hrs,0);return {n:m.n,i,o,st:m.st};}),tot=data.reduce((a,x)=>a+(s.kind==='out'?0:x.i)+(s.kind==='int'?0:x.o),0);
+const op=(key,list)=>list.map(([label,v])=>({label,on:s[key]===v,style:pill(s[key]===v),go:()=>this.setState({[key]:v})}));
+return {...base,h1:'Reports',lead:data.length+' members, '+tot+' hours'+(dec?' in December.':' this school year.'),btns:[B('Export spreadsheet',()=>this.say('In the real site, this downloads a spreadsheet.'),'b'),B('Print',()=>this.say('In the real site, this opens a page to print.'))],filters:[{label:'Dates',opts:op('per',[['This school year','year'],['December','dec']])},{label:'Hours',opts:op('kind',[['Both kinds','both'],['Internal','int'],['Outside','out']])}],
+tbl:{cols:['Name',...(s.kind==='out'?[]:['Internal']),...(s.kind==='int'?[]:['Outside']),...(s.kind==='both'?['Total']:[]),'Status'],rows:data.map(x=>({cells:[{txt:x.n,style:{fontWeight:600}},...(s.kind==='out'?[]:[{txt:String(x.i)}]),...(s.kind==='int'?[]:[{txt:String(x.o)}]),...(s.kind==='both'?[{txt:String(x.i+x.o)}]:[]),{txt:x.st,style:tone(x.st)}]}))}};}
+const rs=(x)=>this.setState({rules:{...R0,...x}}),pk=(l,cur,f)=>l.map(x=>({label:x,on:cur===x,style:pill(cur===x),go:()=>f(x)}));const set=(k)=>(e)=>this.setState({req:{...need,[k]:e.target.value}}),chk=(id,label,hint)=>({id:'s-'+id,label,hint,isCheck:true,value:need[id],set:()=>this.setState({req:{...need,[id]:!need[id]}})}),txt=(id,label,type)=>({id:'s-'+id,label,isText:true,type,value:need[id],set:set(id)});
+return {...base,h1:'Settings',lead:'Changes save as you make them, and members see new goals right away.',main:[sec('Hour requirements','',[],{fields:[txt('int','Internal hours','number'),txt('out','Outside hours','number'),txt('due','Deadline','date')]}),sec('What counts','Members see these rules, and Scout stops them from sending hours that don\'t fit. Changes only affect hours sent from now on.',[],{fields:[
+{id:'r-from',label:'Count volunteering from',isText:true,type:'date',value:R0.from,set:(e)=>rs({from:e.target.value}),hint:'Leave empty to accept older hours too.'},
+{label:'Where',isPick:true,opts:pk(['Anywhere','In person','Near school'],R0.where,(x)=>rs({where:x})),hint:R0.where==='Anywhere'?'Remote projects count too.':"Remote projects won't count."},
+...(R0.where==='Near school'?[{id:'r-mi',label:'Miles from school',isText:true,type:'number',value:R0.miles,set:(e)=>rs({miles:e.target.value})}]:[]),
+{label:"Types of work that don't count",isPick:true,opts:CAUSES.map(x=>{const on=R0.no.includes(x);return {label:x,on,style:pill(on),go:()=>rs({no:on?R0.no.filter(y=>y!==x):[...R0.no,x]})};}),hint:R0.no.length?'':'Everything counts right now.'},
+{id:'r-cap',label:'Most hours from one nonprofit (optional)',isText:true,type:'number',value:R0.cap,set:(e)=>rs({cap:e.target.value}),hint:'If an entry goes over, the part that fits still counts.'},
+{id:'r-exc',label:'Let members ask for an exception',isCheck:true,value:R0.exc,set:()=>rs({exc:!R0.exc}),hint:'You decide on each one.'}]}),
+sec('Membership and approvals','',[],{fields:[{id:'r-app',label:'Accept each person before they join',isCheck:true,value:R0.approve,set:()=>rs({approve:!R0.approve}),hint:R0.approve?'':'Anyone with the code joins right away.'},chk('email','Members must confirm a school email','They still log in to Scout with their own account.'),...(need.email?[txt('domain','School email ending','text')]:[]),chk('two','Hours can also count for another club'),chk('officers','Student officers can approve internal hours','They also see progress. Everything else is only for you, and nobody can approve their own hours.')]})],
+side:[sec('Who runs this group','',[row('Ms. Alvarez','You',[],{tag:'Adviser',tagStyle:tone('Done')}),row('Priya Nair','',[],{tag:'Officer',tagStyle:tone('On track')}),row(ME,'',[],{tag:'Officer',tagStyle:tone('On track')})])]};}
+// nonprofit
+const mineO=this.all().filter(o=>o.org===KCW),wait=s.nh.length;
+const appRows=s.na.map(a=>row(a.who,a.text,[B('Accept',()=>undoTo(a.who+' joined Curriculum slides.',{na:s.na.filter(x=>x.id!==a.id),nros:{...s.nros,k2:[...s.nros.k2,a.who]}},{na:s.na,nros:s.nros}),'b','Accept '+a.who),B('Decline',()=>undoTo(a.who+' was declined and will get a message.',{na:s.na.filter(x=>x.id!==a.id)},{na:s.na}),'o','Decline '+a.who)],{quote:a.quote,tag:'Under 18',tagStyle:tone('On track')}));
+const asked=s.nthreads.filter(x=>x.msgs[x.msgs.length-1].w!=='You');
+if(tb===0){const L=[...(wait?[row(wait+(wait===1?' hours entry to approve':' hours entries to approve'),'Volunteers are waiting to share these',[B('Approve hours',go(2),'b')])]:[]),...(s.na.length?[row(s.na.length+(s.na.length===1?' application':' applications')+' for Curriculum slides','You pick 1 person',[B('Review',go(1))])]:[]),...asked.map(x=>row('A question from '+x.org,x.msgs[x.msgs.length-1].x,[B('Reply',()=>this.go('messages',{th:x.id}))]))];
+return {...base,h1:KCW,lead:L.length?"Here's what needs you.":"You're all caught up.",btns:[B('Post an opportunity',()=>this.form('opp',{type:'Shift'},{}),'b')],main:[sec('To do','',L,{empty:L.length?'':'Nothing is waiting.'})],side:[sec('Next up','Saturday Scratch club, Sat, Jan 9, 10:00 AM',s.nros.k1.map(n=>row(n,'',[],{tag:'Confirmed',tagStyle:tone('Done')})))]};}
+if(tb===1)return {...base,h1:'Opportunities',lead:"You see each volunteer's first name, skills, approved hours and whether they're under 18. Anyone who signs up meets your age limit.",btns:[B('Post an opportunity',()=>this.form('opp',{type:'Shift'},{}),'b')],main:mineO.map(o=>{const ro=s.nros[o.id]||[],ap=o.id==='k2'?appRows:[],cl=s.closed.includes(o.id);return sec(o.title,o.when+', '+o.place+'. '+(cl?'Closed to new sign-ups.':o.note+'.'),[...ap,...ro.map(n=>row(n,'',[],{tag:o.type==='project'?'On the project':'Confirmed',tagStyle:tone('Done')}))],{btns:[B(cl?'Reopen':'Close sign-ups',()=>this.setState({closed:cl?s.closed.filter(x=>x!==o.id):[...s.closed,o.id]}),'o',(cl?'Reopen ':'Close sign-ups for ')+o.title)],empty:ap.length+ro.length?'':'Nobody yet.'});})};
+if(tb===2){const gs=[...new Set(s.nh.map(h=>h.opp))];const nat=s.natt?[sec('Holiday code camp',"Dec 22, 3 hours. It's over and nobody has sent hours yet, so you can log them for everyone.",[],{btns:[B('Log hours for everyone',()=>this.setState({dlg:{natt:1,ids:['Leo','Maya','Kofi']},toast:'',undo:null}),'b')]})]:[];const ap=(l,msg)=>undoTo(msg,{nh:s.nh.filter(x=>!l.includes(x)),nok:[...l,...s.nok]},{nh:s.nh,nok:s.nok});
+return {...base,h1:'Hours',lead:'Once you approve hours, volunteers can publish them or send them to a club.',main:[...gs.map(g=>{const l=s.nh.filter(h=>h.opp===g);return sec(g,l[0].d+', '+l.length+(l.length===1?' volunteer':' volunteers'),l.map(h=>row(h.who+', '+h.hrs+' hours',h.photo?'1 photo':'',[B('Approve',()=>ap([h],h.hrs+' hours approved for '+h.who+'.'),'o','Approve '+h.who),B('Edit',()=>this.form('edit',{hrs:String(h.hrs)},{id:h.id,who:h.who,title:h.opp,d:h.d}),'o','Edit '+h.who),B('Reject',()=>this.form('reject',{},{id:h.id,who:h.who,title:h.opp,d:h.d,hrs:h.hrs}),'o','Reject '+h.who)],{quote:h.note})),{btns:l.length>1?[B('Approve all '+l.length,()=>ap(l,'Hours approved for '+l.length+' volunteers.'),'b')]:[]});}),...nat,...(gs.length||nat.length?[]:[sec('All caught up','No hours are waiting.')])],
+side:[sec('Approved','Everyone here gets your '+(s.nb.name.trim()||'volunteer')+' badge. You can also give '+s.bl+' more special '+(s.bl===1?'badge':'badges')+' this month.',s.nok.map(h=>row(h.who+', '+h.hrs+' hours',h.opp,h.badge||!s.bl?[]:[B('Give special badge',()=>this.form('badge',{},{id:h.id,who:h.who}),'o','Give '+h.who+' a badge')],h.badge?{tag:h.badge,tagStyle:tone('Behind')}:{})),{empty:s.nok.length?'':'Nobody yet.'})]};}
+return {...base,h1:'Organization',lead:'This is what volunteers see on your posts.',main:[sec(KCW,'',[],{fields:[{id:'o-about',label:'About',isArea:true,value:s.about,set:(e)=>this.setState({about:e.target.value})}]}),sec('Your volunteer badge','Everyone gets this the first time you approve their hours.',[],{badge:mk(s.nb,KCW),fields:[{id:'b-name',label:'Badge name',isText:true,type:'text',value:s.nb.name,set:(e)=>this.setState({nb:{...s.nb,name:e.target.value}})},...[['Shape','shape',SHAPE],['Symbol','sym',SYM],['Color','color',COL]].map(([label,k,o])=>({label,isPick:true,opts:Object.keys(o).map(x=>({label:x,on:s.nb[k]===x,style:pill(s.nb[k]===x),go:()=>this.setState({nb:{...s.nb,[k]:x}})}))}))]}),sec('Staff','Staff can post opportunities and approve hours, but not their own.',s.staff.map(([n,k])=>row(n,'',[],{tag:k,tagStyle:tone('')})),{btns:[B('Invite staff',()=>this.form('staff',{}))]})],side:[sec('Verification','',[row('EIN matched public records','',[],{tag:'Done',tagStyle:tone('Done')}),row('Organization email confirmed','',[],{tag:'Done',tagStyle:tone('Done')}),row('Checked by a person at Scout','',[],{tag:'Done',tagStyle:tone('Done')})])]};}
+dueText(){const q=String(this.state.req.due||'').split('-').map(Number);return q.length===3&&q[0]?new Date(q[0],q[1]-1,q[2]).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}):'no date set';}
+openShare(id){const h=this.state.hours.find(x=>x.id===id);this.setState({dlg:{id,pub:h.pub,to:[...h.to]},toast:'',undo:null});}
+openLog(kind){const b={kind,date:'2026-12-28',hrs:'1',note:'',photo:false,title:'',err:''};
+if(kind==='project')Object.assign(b,{head:'Log project hours',sub:'Dana Whitfield at Open Page Literacy approves these.'});
+if(kind==='internal')Object.assign(b,{head:'Log internal hours',sub:'For helping at school. An adviser or another officer approves these.',askTitle:true});
+if(kind==='coat')Object.assign(b,{head:'Winter coat sort',sub:'Riverside Food Pantry approves these.',date:'2026-12-27',hrs:'2'});
+this.setState({log:b,toast:''});}
+saveLog(e){e.preventDefault();const s=this.state,l=s.log,n=parseFloat(l.hrs);
+const err=l.askTitle&&!l.title.trim()?'Add what you helped with.':!l.date?'Pick a date.':!(n>0&&n<=24)?'Enter hours between 0.5 and 24.':'';
+if(err){this.setState({log:{...l,err}});return;}
+const p=l.date.split('-').map(Number),d=new Date(p[0],p[1]-1,p[2]).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const h={d,iso:l.date,remote:l.kind==='project',hrs:n,id:'n'+s.hours.length,to:l.kind==='internal'?['nhs']:[],pub:false,ok:0,note:l.note||'No notes',photo:l.photo};
+if(l.kind==='project')Object.assign(h,{title:'Website refresh',org:OP,proj:1});
+if(l.kind==='internal')Object.assign(h,{title:l.title.trim(),org:NHS,int:1});
+if(l.kind==='coat')Object.assign(h,{title:'Winter coat sort',org:RP});
+this.setState({hours:[h,...s.hours],log:null,coat:l.kind==='coat'?false:s.coat});
+this.say(n+(n===1?' hour':' hours')+' sent for approval.');}
+renderVals(){
+const s=this.state,set=(k)=>(e)=>this.setState({[k]:e.target.value}),isV=s.role==='volunteer',acct=ACC[s.role];
+const setL=(k)=>(e)=>{const v=e.target.value;this.setState(st=>({log:{...st.log,[k]:v,err:''}}));};
+const navOn=(on)=>({minHeight:'44px',padding:'0 14px',border:0,borderRadius:'10px',whiteSpace:'nowrap',fontWeight:600,background:on?(isV?'#D8EFDE':'#fff'):'transparent',color:on?(isV?'#07502A':acct.bg):(isV?'#16241C':'#fff')});
+const top={detail:'discover',project:'activities',pub:'profile',record:'profile'}[s.view]||s.view;
+const navs=isV?[['Discover','discover'],['My Activities','activities'],['Groups','groups'],['Milestones','milestones'],['Profile','profile']].map(([label,k])=>({label,cur:top===k?'page':undefined,style:navOn(top===k),go:()=>this.go(k)})):TABS[s.role].map((label,i)=>{const on=s.admTab===i&&s.view!=='messages';return {label,cur:on?'page':undefined,style:navOn(on),go:()=>this.go('discover',{admTab:i,who:''})};});
+const accts=['volunteer','club','adviser','nonprofit',...(s.reg?['review']:[]),'scout'].map(k=>({...ACC[k],...(k==='review'&&s.regSt!=='wait'?{role:s.regSt==='ok'?'Nonprofit manager':'Not approved'}:{}),mark:k===s.role?'Current':'',badge:badge(ACC[k].bg),style:{display:'flex',alignItems:'center',gap:'12px',minHeight:'60px',padding:'8px 10px',border:0,borderRadius:'10px',textAlign:'left',background:k===s.role?'#EDF3EC':'#fff'},go:()=>this.setState({role:k,menu:false,admTab:0,who:'',view:'discover',toast:'',undo:null})}));
+const deco=(o)=>{const m=o.skills.filter(k=>s.mine.includes(k));return {...o,tile:tile(o.type),t1:o.t[0],t2:o.t[1],t3:o.t[2],m:m.length,match:m.length?'Skill match: '+m[0]:(o.type==='club'?'Internal hours':o.type==='shift'?'Shift':'Project'),note:s.shifts.includes(o.id)?(o.type==='club'&&!s.cok.includes(o.id)?'Spot requested':'You\'re signed up'):s.applied.includes(o.id)?'You applied':o.note,where:o.place==='Remote'?'Remote':o.place+', '+o.mi+' mi',open:()=>this.go('detail',{sel:o.id,apply:''})};};
+const q=s.q.trim().toLowerCase();
+const ALL=this.all(),opps=ALL.filter(o=>!s.closed.includes(o.id)&&(s.type==='all'||o.type===s.type)&&o.mi<=+s.dist&&(!s.skill||o.skills.includes(s.skill))&&(!q||(o.title+' '+o.org+' '+o.skills.join(' ')+' '+o.about).toLowerCase().includes(q))).map(deco).sort((a,b)=>(b.m>0)-(a.m>0));
+const o=deco(ALL.find(x=>x.id===s.sel)),club=o.type==='club',proj=o.type==='project',done=s.shifts.includes(o.id)||s.applied.includes(o.id);
+const facts=[{k:'When',v:o.when},{k:'Where',v:o.where},{k:'Bring',v:o.bring},{k:'Contact',v:o.contact},{k:'Age',v:o.age},{k:proj?'Skills needed':'Hours',v:proj?o.skills.join(', '):o.hrs+(club?' internal':' outside')}];
+const own=o.org===KCW;const HX={org:o.org,remote:o.place==='Remote',iso:o.iso||(o.type==='project'?'':'2027-01-'+o.t[1].padStart(2,'0')),hrs:o.hrs};
+const cnt=(g)=>{const w=club?'':this.why(g,HX),part=!club&&!w&&o.hrs?this.count(g,HX):0;if(part&&part<o.hrs)return {text:part+' of these '+o.hrs+' hours count for '+GR[g].short+'. That reaches its '+s.rules.cap+'-hour limit for one nonprofit.',style:{padding:'10px 14px',borderRadius:'10px',fontWeight:600,background:'#FFE7B3',color:'#5C3D00'}};return {text:w?"Won't count for "+GR[g].short+': '+w.charAt(0).toLowerCase()+w.slice(1)+'.':'Counts for '+GR[g].short+(g==='nhs'?(club?' internal hours.':' outside hours.'):'.'),style:{padding:'10px 14px',borderRadius:'10px',fontWeight:600,background:w?'#FFE7B3':'#D8EFDE',color:w?'#5C3D00':'#07502A'}};};
+const d={...o,counts:own?[]:club?[cnt('nhs')]:['nhs',...(s.jstep===3?['key']:[])].map(cnt),facts,done,canAct:!done&&!own,canAsk:!own,showApply:proj&&!done&&!own,ask:()=>this.ask(o),
+verify:club?'This is your own club. Only members can see its opportunities, and the hours count as internal.':'Verified nonprofit. Scout matched its EIN to public records and a person checked the sign-up.',
+ctaHead:own?'You manage this one':done?(proj?'Application sent':club&&!s.cok.includes(o.id)?'Waiting for your adviser':'You\'re signed up'):proj?'Apply for this project':club?'Request a spot':'Sign up for this shift',
+ctaText:own?'Volunteers see a button here to '+(proj?'apply.':'sign up.')+' Switch to your nonprofit account to manage it.':done?(proj?'You\'ll get a message when the nonprofit decides.':club&&!s.cok.includes(o.id)?'Your adviser confirms who can come.':'The details are saved in My Activities.'):proj?'The nonprofit reads each application and picks who joins.':club?'Your adviser approves sign-ups.':o.note+'. You\'re confirmed right away.',
+cta:proj?'Send application':club?'Request a spot':'Sign up',
+act:()=>{if(proj&&!s.apply.trim())this.say('Add a short note before you apply.');else if(proj)this.say('Application sent to '+o.org+'.',{applied:[...s.applied,o.id],notes:{...s.notes,[o.id]:s.apply.trim()}});else this.say(club?'Request sent to NHS.':'You\'re signed up for '+o.title+'.',{shifts:[...s.shifts,o.id]});}};
+const shifts=ALL.filter(x=>s.shifts.includes(x.id)).sort((a,b)=>(a.iso||'2027-01-'+a.t[1].padStart(2,'0')).localeCompare(b.iso||'2027-01-'+b.t[1].padStart(2,'0'))).map(x=>{const y=deco(x),c=x.type==='club'&&!s.cok.includes(x.id);return {...y,status:c?'Waiting for your adviser':'Confirmed',pill:tag(!c),facts:[{k:'When',v:x.when},{k:'Where',v:y.where},{k:'Bring',v:x.bring},{k:'Contact',v:x.contact}],ask:()=>this.ask(x),cancel:()=>{const was=s.shifts;this.say('Your spot in '+x.title+' is canceled.',{shifts:was.filter(i=>i!==x.id)});this.setState({undo:()=>this.setState({shifts:was,toast:'',undo:null})});}};});
+const hist=s.hours.map(h=>({...h,date:h.d,status:h.ok?'Approved':h.rej?'Sent back':'Waiting',pill:h.rej?{...tag(0),background:'#FBDDD3',color:'#7A1F08'}:tag(h.ok),fix:h.rej?()=>this.form('fix',{hrs:String(h.hrs)},{id:h.id,title:h.title,org:h.org,d:h.d,rej:h.rej}):null,fixLabel:'Fix and resend '+h.title,where:h.rej?'Reason: '+h.rej:!h.ok?'Nobody yet':[h.pub?'Public page':'',...h.to.map(g=>GR[g].short)].filter(Boolean).join(', ')||'Only you',can:h.ok&&!h.int,routeLabel:'Share '+h.title,route:()=>this.openShare(h.id)}));
+const sum=(f)=>s.hours.filter(f).reduce((a,h)=>a+h.hrs,0);
+const bar=(label,need,have,extra,color,note)=>{const w=need?Math.min(100,have/need*100):100,pw=need?Math.min(100-w,extra/need*100):0,left=Math.max(0,need-have);return {label,need,have,aria:have+' of '+need+' hours, '+extra+' more possible',fill:{width:w+'%',background:color},pend:{width:pw+'%',background:'repeating-linear-gradient(135deg,'+color+' 0 3px,#fff 3px 7px)'},text:(left?left+' to go':'Done')+(extra?', and '+extra+' '+note:'')};};
+const out=(g,label,need)=>bar(label,need,s.hours.filter(h=>h.ok&&!h.int&&h.to.includes(g)).reduce((a,h)=>a+this.got(h,g),0),s.hours.filter(h=>h.ok&&!h.int&&!h.to.includes(g)&&!this.why(g,h)).reduce((a,h,i,L)=>a+this.count(g,h,L.slice(0,i+1).map(x=>x.id)),0),'#0B6B3A','approved and ready to send');
+const grp=(g,line,bars)=>({...GR[g],line,bars:bars.filter(b=>b.need>0),rules:g==='nhs'?this.ruleLines():['Any hours a nonprofit approved.'],internal:g==='nhs',pick:()=>this.setState({dlg:{g,ids:[]},toast:'',undo:null})});
+const groups=[grp('nhs','Finish both by '+this.dueText()+'. School email confirmed.',[bar('Internal hours',+s.req.int||0,sum(h=>h.int&&h.ok),sum(h=>h.int&&!h.ok&&!h.rej),'#3B54C4','waiting for an officer or adviser to approve'),out('nhs','Outside hours',+s.req.out||0)])];
+if(s.jstep===3)groups.push(grp('key','Any outside volunteering counts. Finish by Friday, May 28.',[out('key','Outside hours',20)]));
+let dlg=null;
+const lim=(h,g,ids)=>{const w=this.why(g,h,ids),part=w?0:this.count(g,h,ids);return {off:!!w,why:!w?(part<h.hrs?part+' of '+h.hrs+' hours count. That reaches the '+s.rules.cap+'-hour limit for one nonprofit.':''):h.ex?w+". You've asked for an exception.":h.exno?w+'. Your adviser said no to an exception.':GR[g].short+" can't take this: "+w.charAt(0).toLowerCase()+w.slice(1)+'.',ask:w&&!h.ex&&!h.exno&&g==='nhs'&&s.rules.exc?()=>this.setState({dlg:null,fm:{kind:'exc',v:{},err:'',id:h.id,title:h.title,hrs:h.hrs,why:w}}):null};};
+if(s.dlg&&s.dlg.g){const g=s.dlg.g,ids=s.dlg.ids,list=s.hours.filter(h=>h.ok&&!h.int&&!h.to.includes(g)),n=list.filter(h=>ids.includes(h.id)).reduce((a,h)=>a+this.count(g,h,ids),0);
+dlg={head:'Send hours to '+GR[g].name,sub:list.length?'Pick from your approved hours. You can send the same hours to more than one group.':'You have already sent all your approved outside hours.',any:n>0,cta:'Send '+n+' hours',close:list.length?'Cancel':'Close',
+rows:list.map(h=>({id:'pk-'+h.id,name:h.title,text:h.org+', '+h.d,right:h.hrs+' h',...lim(h,g,ids),on:ids.includes(h.id),go:()=>this.setState({dlg:{g,ids:ids.includes(h.id)?ids.filter(x=>x!==h.id):[...ids,h.id]}})})),
+save:(e)=>{e.preventDefault();if(!n)return;this.say(n+' hours sent to '+GR[g].short+'.',{dlg:null,hours:s.hours.map(h=>ids.includes(h.id)?this.sent(h,g,ids):h)});}};}
+if(s.dlg&&s.dlg.att){const ids=s.dlg.ids,NM=['Aisha Karim','Theo Ross','Omar Haddad'];dlg={head:'Who came to toy drive wrapping?',sub:'Everyone ticked gets 2 internal hours.',any:ids.length>0,cta:'Log hours for '+ids.length,close:'Cancel',rows:NM.map((n,i)=>({id:'at-'+i,name:n,text:'Signed up',right:'2 h',on:ids.includes(n),off:false,go:()=>this.setState({dlg:{att:1,ids:ids.includes(n)?ids.filter(x=>x!==n):[...ids,n]}})})),
+save:(e)=>{e.preventDefault();const m={...s.mlog};ids.forEach(n=>{m[n]=[{d:'Dec 18',title:'Toy drive wrapping',org:NHS,hrs:2,int:1},...(m[n]||[])];});this.say('2 internal hours logged for '+ids.length+(ids.length===1?' member.':' members.'),{dlg:null,att:false,mlog:m});}};}
+if(s.dlg&&s.dlg.natt){const ids=s.dlg.ids;dlg={head:'Who came to holiday code camp?',sub:'Everyone ticked gets 3 approved hours.',any:ids.length>0,cta:'Log hours for '+ids.length,close:'Cancel',rows:['Leo','Maya','Kofi'].map((n,i)=>({id:'na-'+i,name:n,text:'Signed up',right:'3 h',on:ids.includes(n),off:false,go:()=>this.setState({dlg:{natt:1,ids:ids.includes(n)?ids.filter(x=>x!==n):[...ids,n]}})})),save:(e)=>{e.preventDefault();this.say('3 hours logged for '+ids.length+(ids.length===1?' volunteer.':' volunteers.'),{dlg:null,natt:false,nok:[...ids.map(n=>({id:'cc'+n,who:n,opp:'Holiday code camp',d:'Dec 22',hrs:3})),...s.nok]});}};}
+if(s.dlg&&s.dlg.id){const h=s.hours.find(x=>x.id===s.dlg.id),D=s.dlg,flip=(g)=>()=>this.setState({dlg:{...D,to:D.to.includes(g)?D.to.filter(x=>x!==g):[...D.to,g]}});
+const gs=s.jstep===3?['nhs','key']:['nhs'];
+dlg={head:'Share '+h.title.toLowerCase(),sub:h.hrs+' hours with '+h.org+', '+h.d+'.',any:true,cta:'Save',close:'Cancel',
+rows:[{id:'sh-pub',name:'My public page',text:s.pubOn?'Anyone who visits your page can see it.':'Your page is off, so only you see it for now.',right:'',on:D.pub,off:false,go:()=>this.setState({dlg:{...D,pub:!D.pub}})},...gs.map(g=>({id:'sh-'+g,name:GR[g].name,text:h.to.includes(g)?'Already sent.':'Counts toward your outside hours.',right:'',on:D.to.includes(g),...(h.to.includes(g)?{off:true}:lim(h,g)),go:flip(g)}))],
+save:(e)=>{e.preventDefault();this.say('Sharing saved for '+h.title.toLowerCase()+'.',{dlg:null,hours:s.hours.map(x=>x.id===h.id?D.to.filter(g=>!x.to.includes(g)).reduce((a,g)=>this.sent(a,g),{...x,pub:D.pub}):x)});}};}
+const total=sum(h=>h.ok),cert=sum(h=>h.ok&&!h.int),shown=s.nick.trim()||'Jordan',ST=[0,10,50,100,300],TN=['Start','Bronze','Silver','Gold','Platinum'],si=ST.findIndex(x=>x>cert),nx=ST[si],tier=TN[si-1],tp=((si-1)+(cert-ST[si-1])/(nx-ST[si-1]))/4*100;
+const dec=(h)=>h.ok&&h.d.startsWith('Dec'),area=s.area==='area',mine=sum(h=>dec(h)&&(area?h.pub&&!h.int:h.to.includes('nhs')));
+const rows=(area?AREA:CLUB).map(([name,hrs])=>({name,hrs}));if(!s.lbOut&&(!area||s.pubOn)&&mine>0)rows.push({name:shown+' (you)',hrs:mine,me:1});
+const board=rows.sort((a,b)=>b.hrs-a.hrs).map((x,i)=>({...x,rank:i+1,style:{display:'flex',alignItems:'center',gap:'8px',minHeight:'48px',padding:'0 12px',borderRadius:'10px',background:x.me?'#D8EFDE':'transparent',fontWeight:x.me?600:400}}));
+const art=(on)=>({width:'56px',height:'56px',borderRadius:'50% 50% 50% 12px',flex:'none',display:'flex',alignItems:'center',justifyContent:'center',boxSizing:'border-box',font:"700 21px/1 'Bricolage Grotesque', sans-serif",background:on?'#0B6B3A':'#fff',color:on?'#fff':'#526156',border:on?'0':'2px dashed #8B998D'});
+const badges=[['1st','First shift','Earned in August',1],['3','Three nonprofits','Earned in November',1],['+1','Tried a new cause','Earned in November',1],['3m','Three months running','Earned in December',1],['6m','Six months running','Volunteer every month through March',0],['P','Project finisher','Complete a project',0]].map(([mark,name,text,on])=>({mark,name,text,on,art:art(on)}));
+const pubs=s.hours.filter(h=>h.ok&&h.pub),fresh=s.hours.find(h=>h.id==='h0');
+const TK=isV?'threads':'nthreads';const th=s[TK].find(t=>t.id===(s.view==='project'?'t1':s.th))||s[TK][0];
+const tabs=(list,cur,k)=>list.map(([label,v])=>({label,on:cur===v,style:pill(cur===v),go:()=>this.setState({[k]:v})}));
+const submit=(f)=>(e)=>{e.preventDefault();f(s.jcode.trim());};
+const v={};['discover','detail','activities','project','messages','groups','milestones','pub','record','profile'].forEach(k=>v[k]=isV&&s.view===k);const np=s.role==='nonprofit';if(np)v.messages=s.view==='messages';
+return {v,isV,isAdmin:!isV&&!v.messages,hasMsgs:isV||np,rootCls:'s'+(np?' np':isV?'':s.role==='scout'?' sa':' club'),sentBack:hist.filter(h=>h.rej),pg:isV||v.messages?{}:this.page(),fm:this.buildForm(),closeFm:()=>this.setState({fm:null}),regNp:()=>this.form('ein'),regClub:()=>this.form('club'),acct,navs,accts,menuOpen:s.menu,acctBadge:badge(acct.bg),headStyle:{background:isV?'#fff':acct.bg,color:isV?'#0B6B3A':'#fff',borderBottom:'1px solid '+(isV?'#DAE2D8':acct.bg)},
+toggleMenu:()=>this.setState({menu:!s.menu}),goHome:()=>this.go('discover',isV?{}:{admTab:0,who:''}),goMessages:()=>this.go('messages'),goActs:()=>this.go('activities',{actTab:proj?'projects':'shifts'}),goProjects:()=>this.go('activities',{actTab:'projects'}),goProject:()=>this.go('project',{projTab:'chat'}),q:s.q,setQ:set('q'),dist:s.dist,setDist:set('dist'),skill:s.skill,setSkill:set('skill'),types:tabs([['All','all'],['Shifts','shift'],['Projects','project'],['From my groups','club']],s.type,'type'),opps,noOpps:!opps.length,clearFilters:()=>this.setState({q:'',dist:'99',skill:'',type:'all'}),
+d,applyText:s.apply,setApply:set('apply'),
+actTabs:tabs([['Shifts','shifts'],['Projects','projects']],s.actTab,'actTab'),showShifts:s.actTab==='shifts',showProjects:s.actTab==='projects',coatOpen:s.coat,sendCoat:()=>this.openLog('coat'),shifts,noShifts:!shifts.length,
+accTag:tone('Done'),applied:[...ALL.filter(x=>s.applied.includes(x.id)),{id:'z',title:'Event poster',org:CC,old:1}].map(x=>x.old?{...x,st:'Declined',pill:tone(''),apNote:'I make posters for our theater club.',line:'They picked someone else for this one.',withdraw:null}:({...x,st:'Pending',pill:tone('Behind'),apNote:s.notes[x.id]||'',line:"You'll get a message when they decide.",withdraw:()=>this.say('Application withdrawn.',{applied:s.applied.filter(i=>i!==x.id)})})),
+projLine:sum(h=>h.proj&&h.ok)+' hours approved, '+sum(h=>h.proj&&!h.ok)+' waiting',
+projTabs:tabs([['Chat','chat'],['Files','files'],['Hours','hours']],s.projTab,'projTab'),pFiles:s.projTab==='files',pHours:s.projTab==='hours',files:s.files,addFile:()=>this.say('File sent to Dana Whitfield.',{files:[{n:'Homepage version '+(s.files.length-1)+'.pdf',by:'You, Dec 28'},...s.files]}),projHours:hist.filter(h=>h.proj),logProject:()=>this.openLog('project'),
+showChat:v.messages||(v.project&&s.projTab==='chat'),
+threads:s[TK].map(t=>({...t,go:()=>this.setState({th:t.id,draft:''}),style:{textAlign:'left',padding:'14px 16px',minHeight:'64px',borderRadius:'12px',border:'1px solid '+(t.id===th.id?'#0B6B3A':'#DAE2D8'),background:t.id===th.id?'#D8EFDE':'#fff'}})),
+chat:{...th,open:!th.blocked,blockLabel:th.blocked?'Unblock':'Block',block:()=>this.say(th.blocked?'Chat unblocked.':'Chat blocked.',{[TK]:s[TK].map(x=>x.id===th.id?{...x,blocked:!x.blocked}:x)}),canReport:!th.reported,report:()=>this.form('report',{},{id:th.id,org:th.org}),msgs:th.msgs.map(m=>{const me=m.w==='You';return {who:m.w,text:m.x,wrap:{display:'flex',flexDirection:'column',gap:'4px',maxWidth:'78%',alignSelf:me?'flex-end':'flex-start',alignItems:me?'flex-end':'flex-start'},bubble:{padding:'12px 16px',borderRadius:'14px',background:me?'#0B6B3A':'#EDF1EB',color:me?'#fff':'#16241C'}};})},
+draft:s.draft,setDraft:set('draft'),send:(e)=>{e.preventDefault();const x=s.draft.trim();if(x)this.setState({draft:'',[TK]:s[TK].map(t=>t.id===th.id?{...t,msgs:[...t.msgs,{w:'You',x}]}:t)});},
+groups,dlg,closeDlg:()=>this.setState({dlg:null}),freshOk:!fresh.pub&&!fresh.to.length,shareFresh:()=>this.openShare('h0'),
+pubOn:s.pubOn,togglePub:()=>this.say(s.pubOn?'Your page is private again.':'Your page is on, and you can appear on the Riverside leaderboard.',{pubOn:!s.pubOn}),pubLine:sum(h=>h.ok&&h.pub)+' of your '+cert+' nonprofit-approved hours are picked for it, along with your tier and badges.',goPublic:()=>this.go('pub'),goProfile:()=>this.go('profile'),goRecord:()=>this.go('record'),rec:(()=>{const line=(h)=>({title:h.title,right:h.hrs+' h',line:(h.iso?sayDay(h.iso):h.d)+', 2026'}),L=s.hours.filter(h=>h.ok&&(s.recInt||!h.int)),orgs=[...new Set(L.filter(h=>!h.int).map(h=>h.org))];
+return {total:L.reduce((a,h)=>a+h.hrs,0),int:s.recInt,sp:s.recSp,flipInt:()=>this.setState({recInt:!s.recInt}),flipSp:()=>this.setState({recSp:!s.recSp}),print:()=>this.say('In the real site, this opens your print window.'),parts:[...orgs.map(x=>({head:x,rows:L.filter(h=>h.org===x&&!h.int).map(line)})),...(s.recInt?[{head:'Internal hours, '+NHS,rows:L.filter(h=>h.int).map(line)}]:[]),...(s.recSp?[{head:'Recognition',rows:GIVEN.map(b=>({title:b.name,line:b.by+'. "'+b.quote+'"',hrs:''}))}]:[])]};})(),pubBanner:s.pubOn?'This is what anyone can see.':'Preview. Your page is off, so only you can see this.',pubTotal:sum(h=>h.ok&&h.pub),pubList:pubs.map(h=>({...h,pubOrg:h.org,month:MONTH[h.d.slice(0,3)]||h.d.slice(0,3)})),mySkills:s.mine.length?s.mine.map(x=>x.toLowerCase().replace('spanish','Spanish')).join(', '):'a helping hand',
+tier,cert,shown,nick:s.nick,setNick:set('nick'),toNext:(nx-cert)+' more hours to reach '+TN[si]+'.',trailAria:cert+' hours approved by nonprofits, next tier at '+nx,trailFill:{width:tp+'%',height:'100%',background:'#0B6B3A'},stops:ST.map((x,i)=>({label:TN[i],h:x+' h',style:{textAlign:i===0?'left':i===4?'right':'center',width:i%4?'25%':'12.5%',fontWeight:x&&x<=cert?700:400,color:x&&x<=cert?'#0B6B3A':'#526156'}})),given:GIVEN,crew:[...new Set(s.hours.filter(h=>h.ok&&!h.int).map(h=>h.org))].filter(x=>CREW[x]).map(x=>mk(CREW[x],x)),badges,earned:badges.filter(b=>b.on),
+board,boardTabs:tabs([['Riverside','area'],['Lincoln High NHS','nhs']],s.area,'area'),boardNote:area?'Counts hours nonprofits approved and people published this month. Starts over January 1.':'Counts NHS internal hours and the outside hours members sent. Only NHS members see it. Starts over January 1.',boardHint:s.lbOut?"You've opted out of leaderboards.":area&&!s.pubOn?"Your page is private, so you aren't on this board. Turn it on in Profile.":mine?'':area?'Publish an approved December activity to appear here.':'Send December hours to NHS to appear here.',lbShow:!s.lbOut,toggleLb:()=>this.setState({lbOut:!s.lbOut}),
+logInternal:()=>this.openLog('internal'),seeClub:()=>this.go('discover',{type:'club',q:'',dist:'99',skill:''}),
+j0:s.jstep===0,j1:s.jstep===1,j2:s.jstep===2,keyJoined:s.jstep===3,jw:s.jstep==='w',jskip:()=>this.say('Lincoln High Key Club accepted you.',{jstep:3}),jcode:s.jcode,jemail:s.jemail,jerr:s.jerr,setJ:(e)=>this.setState({jcode:e.target.value,jerr:''}),
+join0:submit(c=>c.toUpperCase()==='KEY27'?this.setState({jstep:1,jcode:'',jerr:''}):this.setState({jerr:'That code doesn\'t match a group. Check it and try again.'})),
+join1:submit(c=>/.+@.+\..+/.test(c)?this.setState({jstep:2,jemail:c,jcode:'',jerr:''}):this.setState({jerr:'Enter your full school email.'})),
+join2:submit(c=>/^\d{6}$/.test(c)?this.setState({jstep:'w',jcode:'',jerr:''}):this.setState({jerr:'Enter all 6 digits.'})),
+total,waiting:sum(h=>!h.ok&&!h.rej),history:hist,skillChips:SK.map(k=>{const on=s.mine.includes(k);return {label:k,on,style:{...pill(on),background:on?'#0B6B3A':'#fff',border:'1px solid '+(on?'#0B6B3A':'#BFCBC0')},go:()=>this.setState({mine:on?s.mine.filter(x=>x!==k):[...s.mine,k]})};}),
+log:s.log,lTitle:setL('title'),lDate:setL('date'),lHrs:setL('hrs'),lNote:setL('note'),lPhoto:()=>this.setState({log:{...s.log,photo:!s.log.photo}}),photoLabel:s.log&&s.log.photo?'1 photo added (remove)':'Add a photo',closeLog:()=>this.setState({log:null}),saveLog:(e)=>this.saveLog(e),
+toast:s.toast,undo:s.undo,closeToast:()=>this.setState({toast:'',undo:null})};
+}
+}
+</script>
+</body>
+</html>

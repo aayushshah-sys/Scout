@@ -1,0 +1,27 @@
+# Keys and settings
+.env*
+!.env.example
+*.pem
+*.key
+
+# Private Claude Code files
+CLAUDE.local.md
+STATUS.local.md
+.claude/settings.local.json
+.claude/worktrees/
+
+# AWS setup files that can hold secrets
+.terraform/
+*.tfstate*
+*.tfvars
+!example.tfvars
+
+# Real data
+uploads/
+exports/
+backups/
+*.dump
+
+# Built files
+node_modules/
+.next/
