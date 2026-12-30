@@ -24,6 +24,8 @@ Scout holds information about minors. The biggest risk is showing one person ano
 ## Student data
 - Collect as little as possible. Volunteers must be 13 or older and nonprofit managers 18 or older.
 - Never ask for a home address, student ID, government ID or health information. Use ZIP code and city, never exact location.
+- Birth date is collected only to know who is under 18. No other user sees it. Nonprofits see only whether someone is under 18.
+- Student data is grouped by district, so a district's request to delete it can be done within 60 days.
 - People can download and delete their data.
 - Use only made-up people until every launch check passes.
 
