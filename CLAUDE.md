@@ -1,6 +1,6 @@
 # Scout
 
-Scout matches volunteers with nonprofits and keeps a verified record of volunteer hours for school clubs. Many users are minors. The repo is public.
+Scout matches volunteers with nonprofits and keeps a verified record of volunteer hours for school clubs. Many users are minors. The repo is private until the end of stage 1, then public, so write everything as if it is already public.
 
 Before planning a feature, read the parts of these that apply:
 - `docs/product.md`: what each kind of user can do, and the rules
