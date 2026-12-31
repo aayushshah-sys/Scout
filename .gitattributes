@@ -1,2 +1,4 @@
 # Keep scripts working on Windows
 *.sh text eol=lf
+.githooks/* text eol=lf
+*.yml text eol=lf
