@@ -1,7 +1,7 @@
 # Build plan
 
 ## Current stage
-Stage 1. Nothing is built yet.
+Stage 2. Stage 1 is done: README, `SECURITY.md`, the Gitleaks commit check, the GitHub secret scan and Dependabot are in place, the repo is public, and `main` is protected. No app code yet.
 
 ## Stack
 Next.js with TypeScript, PostgreSQL, Drizzle, Docker and GitHub Actions. On AWS: Lambda, CloudFront, Aurora PostgreSQL Serverless, Cognito, private S3 and SES, all set up with Terraform.
