@@ -12,7 +12,7 @@ Before planning a feature, read the parts of these that apply:
 ## How we work
 - Build one small feature at a time, on its own branch such as `feature/cancel-shift`. Never commit to `main`.
 - The owner tries every branch and merges the pull request on GitHub. Never merge for them.
-- Commit each small piece once its checks pass, with a message that says what changed in plain words. No filler commits.
+- After each small piece passes its checks, stop. The owner reviews it with `git status` and `git diff` and gives the commit message. Never stage, commit or push before that. No filler commits.
 - Commits and pull requests carry no Claude attribution: no co-author line, footer or session link.
 - Ask before adding a package, and confirm on the npm registry that it exists and is maintained.
 - When a product decision is made in a session, update `docs/product.md` in the same branch.
