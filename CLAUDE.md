@@ -10,7 +10,8 @@ Before planning a feature, read the parts of these that apply:
 - `docs/design/mockup.html`: the clickable mockup's source, for look and layout. Its names and numbers are samples. If it disagrees with `docs/product.md`, `docs/product.md` wins.
 
 ## How we work
-- Build one small feature at a time, on its own branch such as `feature/cancel-shift`. Never commit to `main`.
+- Build one small feature at a time, on its own branch such as `feature/cancel-shift`.
+- Small updates to process files may go straight to `main` after my review: `docs/lessons.md`, "Current stage" in `docs/plan.md`, `CLAUDE.md` and files in `.claude/`. Everything else, including `README.md` and `docs/product.md`, goes on a branch with a pull request.
 - The owner tries every branch and merges the pull request on GitHub. Never merge for them.
 - After each small piece passes its checks, stop. The owner reviews it with `git status` and `git diff` and gives the commit message. Never stage, commit or push before that. No filler commits.
 - Commits and pull requests carry no Claude attribution: no co-author line, footer or session link.
