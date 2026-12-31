@@ -2,20 +2,20 @@
 
 [![Checks](https://github.com/aayushshah-sys/Scout/actions/workflows/checks.yml/badge.svg)](https://github.com/aayushshah-sys/Scout/actions/workflows/checks.yml)
 
-Scout matches volunteers with nonprofits and keeps a verified record of volunteer hours for school clubs.
+Scout matches volunteers with nonprofits and keeps a verified record of volunteer hours for school clubs, and later for companies.
 
 ## Why Scout exists
 Many high school students need volunteer hours for service clubs, honor societies and graduation. Today those hours usually live on paper logs and signature sheets:
 
 - **Students** have trouble finding opportunities that welcome teenagers, and lose track of forms.
 - **Club advisers** chase signatures, retype hours into spreadsheets, and can't easily tell real hours from made-up ones.
-- **Nonprofits** get a stream of emails asking them to confirm hours from months ago.
+- **Nonprofits** have trouble finding regular volunteers, especially for tasks that need specific skills.
 
 Scout puts all three in one place. Students find shifts and projects, nonprofits approve hours right after the work is done, and clubs see each member's progress against their own rules. The record a student ends up with is one that a club, a college or an employer can trust.
 
 ## How it works
-- **Volunteers** browse opportunities, sign up, log their hours, and choose which approved hours to send to each of their clubs.
-- **Nonprofits** are reviewed by hand before they appear. They post opportunities and approve hours.
+- **Volunteers** browse opportunities, sign up, log their hours, and choose which approved hours to send to each of their clubs. They can also list their skills on their profile.
+- **Nonprofits** are reviewed by hand before they appear. They post opportunities and approve hours. They can also create projects that ask for specific skills, for example accounting help.
 - **Clubs** set hour goals and rules for which hours count, approve their own internal hours, and export reports.
 
 ## Built for students' safety
@@ -27,6 +27,11 @@ Many Scout users are minors, so privacy comes first:
 - Every request is checked on the server, and the database checks it a second time.
 
 The full rules are in [docs/security.md](docs/security.md).
+
+## Retention
+- Volunteer hours are tracked with milestones.
+- Badges are given for each new nonprofit, exemplary work and consistent volunteering.
+- ZIP codes and clubs have optional leaderboards for volunteer hours.
 
 ## Tech
 Next.js and TypeScript, PostgreSQL with Drizzle, and Docker for local development. It will be hosted on AWS (Lambda, Aurora, Cognito, S3, SES), set up with Terraform. Automatic checks run on GitHub Actions.
