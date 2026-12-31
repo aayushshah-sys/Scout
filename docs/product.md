@@ -24,6 +24,8 @@ Tabs: Discover, My Activities, Groups, Milestones, Profile. Milestones comes aft
 Decided:
 - **Shifts** have a set time and limited spots. The volunteer sees the details and can ask a question.
 - **Projects** are ongoing. The volunteer applies with a short note and sees pending, accepted or declined. A project has a chat with the director, an hours log and shared files.
+- Volunteers can list their skills on their profile.
+- A project can ask for specific skills, such as accounting help.
 - Hours can include notes and photos.
 - The volunteer chooses which approved hours to send to each club. Sent hours can't be taken back.
 - The same hours count for every club the volunteer sends them to. No club can turn this off.
