@@ -33,4 +33,12 @@ Before planning a feature, read the parts of these that apply:
 - Descriptions of security problems that are not fixed yet.
 
 ## Commands
-Not set up yet. When the app exists, replace this line with the exact commands to run it, run all tests, run one test file, check types and lint.
+- Install packages exactly as locked: `npm ci`
+- Start the database (Docker Desktop must be open): `docker compose up -d --wait`
+- Stop the database and keep its data: `docker compose down`
+- Run the app at http://localhost:3000: `npm run dev`
+- Run all tests: `npm test`
+- Run one test file: `npm test -- tests/home.test.tsx`
+- Check types: `npm run typecheck`
+- Lint: `npm run lint`
+- Build the live version: `npm run build`
