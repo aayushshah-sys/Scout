@@ -25,3 +25,7 @@ backups/
 # Built files
 node_modules/
 .next/
+
+# Written by tools
+next-env.d.ts
+*.tsbuildinfo

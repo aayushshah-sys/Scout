@@ -1,0 +1,22 @@
+# The database for local development. It holds made-up data only.
+services:
+  db:
+    image: postgres:18.7
+    environment:
+      POSTGRES_USER: scout
+      POSTGRES_DB: scout
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env first}
+    ports:
+      # 127.0.0.1 means only this computer can connect.
+      - "127.0.0.1:5432:5432"
+    volumes:
+      # Keeps the data when the container is stopped or replaced.
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U scout -d scout"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  db-data:

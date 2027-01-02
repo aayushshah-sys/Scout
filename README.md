@@ -37,7 +37,7 @@ The full rules are in [docs/security.md](docs/security.md).
 Next.js and TypeScript, PostgreSQL with Drizzle, and Docker for local development. It will be hosted on AWS (Lambda, Aurora, Cognito, S3, SES), set up with Terraform. Automatic checks run on GitHub Actions.
 
 ## Status
-Early: the safety setup is done and the app itself comes next. The build plan and current stage are in [docs/plan.md](docs/plan.md).
+Early: the app opens to a single starter page, and the features come next. The build plan and current stage are in [docs/plan.md](docs/plan.md).
 
 ## Docs
 - [docs/product.md](docs/product.md): what each kind of user can do, and the rules
@@ -55,6 +55,16 @@ Scout is built with the help of Claude Code, an AI coding assistant. [CLAUDE.md]
 2. In this folder, turn on the project's commit check:
 
        git config core.hooksPath .githooks
+
+3. Install [Node.js](https://nodejs.org) 24 and [Docker Desktop](https://www.docker.com/products/docker-desktop/), and open Docker Desktop.
+4. Copy `.env.example` to a new file named `.env`.
+5. Install the packages, start the database, then start the app:
+
+       npm ci
+       docker compose up -d --wait
+       npm run dev
+
+6. Open http://localhost:3000.
 
 ## Reporting a security problem
 Please don't open a public issue. See [SECURITY.md](SECURITY.md).
